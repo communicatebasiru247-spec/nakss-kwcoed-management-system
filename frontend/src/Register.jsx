@@ -1,5 +1,7 @@
 
 import { useState } from "react";
+import nakssLogo from "./assets/nakss-logo.jpg";
+import kwcoedLogo from "./assets/kwcoed-logo.jpg";
 import {
   ArrowRight, UserRound, Mail, Phone, MapPin, Home,
   Building2, BookOpen, GraduationCap, CalendarDays,
@@ -162,7 +164,7 @@ export default function Register({ onBack, onLogin }) {
 
       <header className="reg-header">
         <button className="reg-brand" onClick={onBack} type="button">
-          <span className="reg-logo">N<span>K</span></span>
+          <span className="reg-logo image-logo-pair"><img src={nakssLogo} alt="NAKSS logo" /><img src={kwcoedLogo} alt="KWCOED logo" /></span>
           <span>
             <strong>National Association<br />of Kwara State Students</strong>
             <small>Kwara State College of Education<br />Ilorin Chapter</small>

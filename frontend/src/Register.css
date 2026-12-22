@@ -732,3 +732,21 @@
     font-size: 46px;
   }
 }
+
+
+/* OFFICIAL ASSOCIATION LOGOS */
+.image-logo-pair {
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  overflow: hidden;
+  background: white !important;
+}
+
+.image-logo-pair img {
+  width: 46%;
+  height: 46%;
+  object-fit: contain;
+  border-radius: 50%;
+}

@@ -1,5 +1,7 @@
 
 import { useState } from "react";
+import nakssLogo from "./assets/nakss-logo.jpg";
+import kwcoedLogo from "./assets/kwcoed-logo.jpg";
 import {
   LockKeyhole,
   Mail,
@@ -160,7 +162,7 @@ export default function Login({ onBack, onRegister }) {
     <main className="login-page">
       <header className="login-header">
         <button className="login-brand" onClick={onBack} type="button">
-          <span className="login-logo">N<span>K</span></span>
+          <span className="login-logo image-logo-pair"><img src={nakssLogo} alt="NAKSS logo" /><img src={kwcoedLogo} alt="KWCOED logo" /></span>
           <span>
             <strong>NAKSS KWCOED</strong>
             <small>ILORIN CHAPTER</small>

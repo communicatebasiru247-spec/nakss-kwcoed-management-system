@@ -525,50 +525,226 @@ button { font-family: inherit; }
   line-height: 1.9;
 }
 
+
 .leadership-section {
-  background: white;
+  background: #f5f8ff;
+  padding-top: 85px;
+  padding-bottom: 90px;
 }
 
-.leadership-inner {
+.leadership-heading {
   max-width: 1080px;
-  margin: auto;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 30px;
+  margin: 0 auto 55px;
+  text-align: center;
 }
 
-.leadership-inner h2 {
-  color: var(--deep);
+.leadership-heading h2 {
+  color: #061b50;
   font-family: Georgia, serif;
-  font-size: 38px;
+  font-size: clamp(30px, 5vw, 44px);
   margin: 14px 0;
 }
 
-.leadership-inner p {
-  max-width: 500px;
-  color: var(--muted);
-  font-size: 13px;
-  line-height: 1.9;
+.leadership-heading > p {
+  max-width: 620px;
+  margin: auto;
+  color: #65748c;
+  font-size: 14px;
+  line-height: 1.8;
 }
 
-.leadership-icon {
-  min-width: 260px;
-  height: 200px;
-  background: linear-gradient(140deg, #0646C8, #05b9df);
-  border-radius: 15px;
+.council-heading {
+  max-width: 1080px;
+  margin: 0 auto 25px;
   display: flex;
-  flex-direction: column;
-  justify-content: center;
   align-items: center;
-  gap: 18px;
-  color: white;
+  gap: 17px;
+  padding: 20px 22px;
+  background: white;
+  border: 1px solid #e2eafa;
+  border-radius: 13px;
 }
 
-.leadership-icon span {
-  font-size: 9px;
-  font-weight: 800;
+.council-heading > span {
+  color: #05a9d0;
+  font-size: 27px;
+  font-weight: 900;
+}
+
+.council-heading h3 {
+  color: #061b50;
+  font-size: 19px;
+  margin: 0 0 5px;
+}
+
+.council-heading p {
+  color: #718098;
+  font-size: 12px;
+  margin: 0;
+}
+
+.council-heading > strong {
+  margin-left: auto;
+  color: #0646c8;
+  font-size: 10px;
   letter-spacing: 1px;
+}
+
+.leaders-grid {
+  max-width: 1080px;
+  margin: 0 auto 65px;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.leader-card {
+  overflow: hidden;
+  background: white;
+  border: 1px solid #e4eaf4;
+  border-radius: 13px;
+  box-shadow: 0 7px 24px rgba(6, 27, 80, 0.045);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.leader-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 13px 30px rgba(6, 27, 80, 0.11);
+}
+
+.leader-photo {
+  height: 205px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: linear-gradient(145deg, #082b75, #0646c8 65%, #05b9df);
+}
+
+.leader-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.leader-initials {
+  color: white;
+  font-size: 48px;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+.leader-number {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  padding: 6px 9px;
+  color: white;
+  background: rgba(4, 20, 60, 0.72);
+  border-radius: 5px;
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.leader-info {
+  padding: 17px 15px 19px;
+}
+
+.leader-info h4 {
+  min-height: 38px;
+  color: #061b50;
+  font-size: 14px;
+  line-height: 1.45;
+  margin: 0 0 7px;
+}
+
+.leader-info p {
+  min-height: 32px;
+  color: #536b8c;
+  font-size: 12px;
+  line-height: 1.5;
+  margin: 0 0 13px;
+}
+
+.leader-council {
+  display: inline-block;
+  color: #087a48;
+  background: #eaf7f0;
+  border-radius: 4px;
+  padding: 5px 7px;
+  font-size: 8px;
+  font-weight: 900;
+  letter-spacing: 0.7px;
+}
+
+.senate-heading {
+  border-left: 4px solid #05b9df;
+}
+
+.senate-grid {
+  margin-bottom: 0;
+}
+
+@media (max-width: 900px) {
+  .leaders-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .leadership-section {
+    padding-top: 60px;
+    padding-bottom: 65px;
+  }
+
+  .leadership-heading {
+    margin-bottom: 35px;
+  }
+
+  .council-heading {
+    padding: 15px 12px;
+    gap: 10px;
+  }
+
+  .council-heading h3 {
+    font-size: 16px;
+  }
+
+  .council-heading p {
+    font-size: 10px;
+  }
+
+  .council-heading > strong {
+    font-size: 8px;
+  }
+
+  .leaders-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 45px;
+  }
+
+  .leader-photo {
+    height: 155px;
+  }
+
+  .leader-initials {
+    font-size: 36px;
+  }
+
+  .leader-info {
+    padding: 13px 10px 15px;
+  }
+
+  .leader-info h4 {
+    font-size: 12px;
+  }
+
+  .leader-info p {
+    font-size: 10px;
+  }
 }
 
 .membership-section {
@@ -821,3 +997,37 @@ button { font-family: inherit; }
   .membership-actions > * { width: 100%; }
 }
 
+
+
+/* OFFICIAL NAKSS AND KWCOED BRAND IMAGES */
+.brand-logos img {
+  width: 43px;
+  height: 43px;
+  object-fit: contain;
+  background: white;
+  border-radius: 50%;
+  border: 2px solid white;
+}
+
+.brand-logos .kwcoed-logo {
+  margin-left: -9px;
+}
+
+.identity-logo {
+  overflow: hidden;
+  background: white !important;
+  border-radius: 50%;
+  padding: 5px;
+}
+
+.identity-logo img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.hero {
+  background:
+    linear-gradient(100deg, rgba(5,37,104,.91), rgba(6,70,200,.78) 58%, rgba(8,127,201,.75)),
+    url("./assets/campus-background.jpg") center/cover no-repeat;
+}

@@ -7,7 +7,39 @@ import {
 } from "lucide-react";
 import Register from "./Register";
 import Login from "./Login";
+import nakssLogo from "./assets/nakss-logo.jpg";
+import kwcoedLogo from "./assets/kwcoed-logo.jpg";
 import "./App.css";
+
+
+const executivePhotos = import.meta.glob(
+  "./assets/executives/*.{jpg,jpeg,png,webp}",
+  { eager: true, query: "?url", import: "default" }
+);
+
+const executiveCouncil = [
+  { name: "Adedayo Oluwaseyi Paul", position: "President", photo: "president.jpg" },
+  { name: "Mustapha Munira", position: "Vice President (Admin)", photo: "vice-president-admin.jpg" },
+  { name: "Abdullateef Abdullahi Adeshina", position: "Vice President (Special)", photo: "vice-president-special.jpg" },
+  { name: "Abdulsalam Abdulwariz Kayode", position: "General Secretary", photo: "general-secretary.jpg" },
+  { name: "Yunus Maryam", position: "Assistant General Secretary", photo: "assistant-general-secretary.jpg" },
+  { name: "Saheed Teslim Omokayode", position: "Treasurer 1", photo: "treasurer-1.jpg" },
+  { name: "Aderibigbe Rukoyat", position: "Treasurer 2", photo: "treasurer-2.jpg" },
+  { name: "Yusuf Robiah Abdulkadir", position: "Financial Secretary 1", photo: "financial-secretary-1.jpg" },
+  { name: "Hussein Aishat O", position: "Financial Secretary 2", photo: "financial-secretary-2.jpg" },
+  { name: "Soliu Khadijah Motunrayo", position: "PRO 1", photo: "pro-1.jpg" },
+  { name: "Adam Idayat Olamide", position: "PRO 2", photo: "pro-2.jpg" },
+  { name: "Owolabi Olamide", position: "Welfare Director", photo: "welfare-director.jpg" },
+  { name: "Abdullah Kayode Adebayo", position: "Sports Director", photo: "sports-director.jpg" },
+  { name: "Garuba Nafisat", position: "Social Directress", photo: "social-directress.jpg" }
+];
+
+const senateCouncil = [
+  { name: "Saliman Halilulahi G.B", position: "Senate President", photo: "senate-president.jpg" },
+  { name: "Abdulsalam Abdulbasit Alabi", position: "Deputy Senate President (DSP)", photo: "deputy-senate-president.jpg" },
+  { name: "Muhammed Abubakar Owolabi", position: "Clerk", photo: "clerk.jpg" },
+  { name: "Katibi Taofeeq Suleiman", position: "Chief Whip", photo: "chief-whip.jpg" }
+];
 
 function App() {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -59,8 +91,8 @@ function App() {
 
           <a href="#home" className="brand" onClick={closeMenu}>
             <div className="brand-logos">
-              <div className="nakss-logo">N</div>
-              <div className="kwcoed-logo">K</div>
+              <img className="nakss-logo" src={nakssLogo} alt="NAKSS logo" />
+              <img className="kwcoed-logo" src={kwcoedLogo} alt="KWCOED logo" />
             </div>
             <div>
               <h2>NAKSS <span>KWCOED</span></h2>
@@ -172,7 +204,7 @@ function App() {
         {/* IDENTITY STRIP */}
         <section className="identity-strip">
           <div className="identity-item">
-            <div className="identity-logo nakss-mark">NAKSS</div>
+            <div className="identity-logo nakss-mark"><img src={nakssLogo} alt="NAKSS official logo" /></div>
             <div>
               <h3>National Association of Kwara State Students</h3>
               <p>KWCOED, Ilorin Chapter</p>
@@ -182,7 +214,7 @@ function App() {
           <div className="identity-divider"></div>
 
           <div className="identity-item">
-            <div className="identity-logo school-mark">KWCOED</div>
+            <div className="identity-logo school-mark"><img src={kwcoedLogo} alt="KWCOED official logo" /></div>
             <div>
               <h3>Kwara State College of Education</h3>
               <p>Ilorin, Kwara State, Nigeria</p>
@@ -292,21 +324,81 @@ function App() {
 
         {/* LEADERSHIP */}
         <section className="leadership-section section" id="leadership">
-          <div className="leadership-inner">
-            <div>
-              <span className="section-label">RESPONSIBLE LEADERSHIP</span>
-              <h2>Leadership That<br />Serves the People.</h2>
-              <p>
-                Our Executive Council and Senate Council work
-                towards effective representation, accountability
-                and the advancement of our association.
-              </p>
-            </div>
+          <div className="leadership-heading">
+            <span className="section-label">OUR LEADERSHIP</span>
+            <h2>Meet the People Who Serve.</h2>
+            <p>
+              Dedicated representatives committed to unity, accountability,
+              effective leadership and the progress of NAKSS KWCOED.
+            </p>
+          </div>
 
-            <div className="leadership-icon">
-              <Users size={55} />
-              <span>UNITY • SERVICE • ACCOUNTABILITY</span>
+          <div className="council-heading">
+            <span>01</span>
+            <div>
+              <h3>Executive Council</h3>
+              <p>Leadership, administration and service to members.</p>
             </div>
+            <strong>14 MEMBERS</strong>
+          </div>
+
+          <div className="leaders-grid">
+            {executiveCouncil.map((person, index) => {
+              const photo = executivePhotos[`./assets/executives/${person.photo}`];
+              return (
+                <article className="leader-card" key={person.position}>
+                  <div className="leader-photo">
+                    {photo ? (
+                      <img src={photo} alt={person.name} />
+                    ) : (
+                      <span className="leader-initials">
+                        {person.name.split(" ").filter(Boolean).slice(0, 2).map(word => word[0]).join("").toUpperCase()}
+                      </span>
+                    )}
+                    <span className="leader-number">{String(index + 1).padStart(2, "0")}</span>
+                  </div>
+                  <div className="leader-info">
+                    <h4>{person.name}</h4>
+                    <p>{person.position}</p>
+                    <span className="leader-council">EXECUTIVE COUNCIL</span>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+
+          <div className="council-heading senate-heading">
+            <span>02</span>
+            <div>
+              <h3>Senate Council</h3>
+              <p>Legislative representation, oversight and accountability.</p>
+            </div>
+            <strong>4 MEMBERS</strong>
+          </div>
+
+          <div className="leaders-grid senate-grid">
+            {senateCouncil.map((person, index) => {
+              const photo = executivePhotos[`./assets/executives/${person.photo}`];
+              return (
+                <article className="leader-card" key={person.position}>
+                  <div className="leader-photo">
+                    {photo ? (
+                      <img src={photo} alt={person.name} />
+                    ) : (
+                      <span className="leader-initials">
+                        {person.name.split(" ").filter(Boolean).slice(0, 2).map(word => word[0]).join("").toUpperCase()}
+                      </span>
+                    )}
+                    <span className="leader-number">{String(index + 1).padStart(2, "0")}</span>
+                  </div>
+                  <div className="leader-info">
+                    <h4>{person.name}</h4>
+                    <p>{person.position}</p>
+                    <span className="leader-council">SENATE COUNCIL</span>
+                  </div>
+                </article>
+              );
+            })}
           </div>
         </section>
 
@@ -362,8 +454,8 @@ function App() {
         <div className="footer-content">
           <div className="footer-brand">
             <div className="brand-logos">
-              <div className="nakss-logo">N</div>
-              <div className="kwcoed-logo">K</div>
+              <img className="nakss-logo" src={nakssLogo} alt="NAKSS logo" />
+              <img className="kwcoed-logo" src={kwcoedLogo} alt="KWCOED logo" />
             </div>
             <h3>NAKSS KWCOED</h3>
             <p>
