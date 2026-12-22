@@ -5,15 +5,17 @@ import {
   GraduationCap, HeartHandshake, Target,
   Eye, Award, ChevronRight
 } from "lucide-react";
+
 import Register from "./Register";
 import Login from "./Login";
 import Application from "./Application";
 import Dashboard from "./Dashboard";
+import Admin from "./Admin";
+
 import { supabase } from "./lib/supabase";
 import nakssLogo from "./assets/nakss-logo.jpg";
 import kwcoedLogo from "./assets/kwcoed-logo.jpg";
 import "./App.css";
-
 
 const executivePhotos = import.meta.glob(
   "./assets/executives/*.{jpg,jpeg,png,webp}",
@@ -39,7 +41,7 @@ const executiveCouncil = [
 
 const senateCouncil = [
   { name: "Saliman Halilulahi G.B", position: "Senate President", photo: "senate-president.jpg" },
-  { name: "Abdulsalam Abdulbasit Alabi", position: "Deputy Senate President (DSP)", photo: "deputy-senate-president.jpg" },
+  { name: "Abdulsalam Abdulbasit Alabi", position: "Deputy Senate President", photo: "deputy-senate-president.jpg" },
   { name: "Muhammed Abubakar Owolabi", position: "Clerk", photo: "clerk.jpg" },
   { name: "Katibi Taofeeq Suleiman", position: "Chief Whip", photo: "chief-whip.jpg" }
 ];
@@ -48,6 +50,7 @@ function App() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [currentPage, setCurrentPage] = useState("home");
   const [memberProfile, setMemberProfile] = useState(null);
+  const [adminProfile, setAdminProfile] = useState(null);
 
   const closeMenu = () => setMenuOpen(false);
 
@@ -68,7 +71,7 @@ function App() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
-  // Restore authenticated member access after a page refresh.
+  // Restore and verify authenticated user access.
   useEffect(() => {
     let mounted = true;
     let requestId = 0;
@@ -80,46 +83,62 @@ function App() {
         if (!mounted) return;
 
         setMemberProfile(null);
+        setAdminProfile(null);
+
         setCurrentPage(current =>
-          current === "dashboard" ? "home" : current
+          current === "dashboard" || current === "admin"
+            ? "home"
+            : current
         );
+
         return;
       }
 
       try {
         const userId = session.user.id;
 
-        const [applicationResult, profileResult] =
-          await Promise.all([
-            supabase
-              .from("membership_applications")
-              .select("status")
-              .eq("user_id", userId)
-              .maybeSingle(),
+        const [
+          adminResult,
+          applicationResult,
+          profileResult
+        ] = await Promise.all([
+          supabase.rpc("has_role", {
+            required_role: "super_admin"
+          }),
 
-            supabase
-              .from("profiles")
-              .select(`
-                id,
-                membership_id,
-                full_name,
-                email,
-                phone,
-                state_of_origin,
-                lga,
-                hometown,
-                matric_number,
-                department,
-                course_of_study,
-                nce_class,
-                academic_session,
-                passport_url,
-                account_status,
-                card_verification_token
-              `)
-              .eq("id", userId)
-              .maybeSingle()
-          ]);
+          supabase
+            .from("membership_applications")
+            .select("status")
+            .eq("user_id", userId)
+            .maybeSingle(),
+
+          supabase
+            .from("profiles")
+            .select(`
+              id,
+              membership_id,
+              full_name,
+              email,
+              phone,
+              state_of_origin,
+              lga,
+              hometown,
+              matric_number,
+              department,
+              course_of_study,
+              nce_class,
+              academic_session,
+              passport_url,
+              account_status,
+              card_verification_token
+            `)
+            .eq("id", userId)
+            .maybeSingle()
+        ]);
+
+        if (adminResult.error) {
+          throw adminResult.error;
+        }
 
         if (applicationResult.error) {
           throw applicationResult.error;
@@ -134,6 +153,21 @@ function App() {
         const application = applicationResult.data;
         const profile = profileResult.data;
 
+        // Super Admin access is checked against Supabase.
+        if (adminResult.data === true) {
+          setAdminProfile({
+            ...(profile || {}),
+            email: session.user.email
+          });
+
+          setMemberProfile(null);
+          setCurrentPage("admin");
+          return;
+        }
+
+        setAdminProfile(null);
+
+        // Regular approved members access the member dashboard.
         if (
           application?.status === "approved" &&
           profile?.account_status === "active"
@@ -144,7 +178,9 @@ function App() {
           setMemberProfile(null);
 
           setCurrentPage(current =>
-            current === "dashboard" ? "home" : current
+            current === "dashboard" || current === "admin"
+              ? "home"
+              : current
           );
         }
 
@@ -154,14 +190,16 @@ function App() {
         if (!mounted || currentRequest !== requestId) return;
 
         setMemberProfile(null);
+        setAdminProfile(null);
 
         setCurrentPage(current =>
-          current === "dashboard" ? "home" : current
+          current === "dashboard" || current === "admin"
+            ? "home"
+            : current
         );
       }
     }
 
-    // Defer database requests outside the auth callback.
     const {
       data: { subscription }
     } = supabase.auth.onAuthStateChange(
@@ -181,9 +219,26 @@ function App() {
     };
   }, []);
 
-  function handleAuthenticated(profile) {
-    setMemberProfile(profile);
-    setCurrentPage("dashboard");
+  // Route authenticated users to the correct dashboard.
+  async function handleAuthenticated(profile) {
+    const { data, error } = await supabase.rpc("has_role", {
+      required_role: "super_admin"
+    });
+
+    if (error) {
+      console.error("Admin role verification error:", error);
+    }
+
+    if (data === true) {
+      setAdminProfile(profile || {});
+      setMemberProfile(null);
+      setCurrentPage("admin");
+    } else {
+      setAdminProfile(null);
+      setMemberProfile(profile);
+      setCurrentPage("dashboard");
+    }
+
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
@@ -195,10 +250,13 @@ function App() {
     }
 
     setMemberProfile(null);
+    setAdminProfile(null);
     setCurrentPage("home");
+
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
+  // REGISTRATION PAGE
   if (currentPage === "register") {
     return (
       <Register
@@ -208,6 +266,7 @@ function App() {
     );
   }
 
+  // LOGIN PAGE
   if (currentPage === "login") {
     return (
       <Login
@@ -222,10 +281,22 @@ function App() {
     );
   }
 
+  // MEMBERSHIP APPLICATION PAGE
   if (currentPage === "application") {
     return <Application onBack={openLogin} />;
   }
 
+  // SUPER ADMIN DASHBOARD
+  if (currentPage === "admin" && adminProfile) {
+    return (
+      <Admin
+        adminProfile={adminProfile}
+        onLogout={handleLogout}
+      />
+    );
+  }
+
+  // MEMBER DASHBOARD
   if (currentPage === "dashboard" && memberProfile) {
     return (
       <Dashboard
@@ -235,6 +306,7 @@ function App() {
     );
   }
 
+  // PUBLIC WEBSITE
   return (
     <div className="website">
 
@@ -357,7 +429,9 @@ function App() {
         {/* IDENTITY STRIP */}
         <section className="identity-strip">
           <div className="identity-item">
-            <div className="identity-logo nakss-mark"><img src={nakssLogo} alt="NAKSS official logo" /></div>
+            <div className="identity-logo nakss-mark">
+              <img src={nakssLogo} alt="NAKSS official logo" />
+            </div>
             <div>
               <h3>National Association of Kwara State Students</h3>
               <p>KWCOED, Ilorin Chapter</p>
@@ -367,7 +441,9 @@ function App() {
           <div className="identity-divider"></div>
 
           <div className="identity-item">
-            <div className="identity-logo school-mark"><img src={kwcoedLogo} alt="KWCOED official logo" /></div>
+            <div className="identity-logo school-mark">
+              <img src={kwcoedLogo} alt="KWCOED official logo" />
+            </div>
             <div>
               <h3>Kwara State College of Education</h3>
               <p>Ilorin, Kwara State, Nigeria</p>
@@ -497,7 +573,10 @@ function App() {
 
           <div className="leaders-grid">
             {executiveCouncil.map((person, index) => {
-              const photo = executivePhotos[`./assets/executives/${person.photo}`];
+              const photo = executivePhotos[
+                `./assets/executives/${person.photo}`
+              ];
+
               return (
                 <article className="leader-card" key={person.position}>
                   <div className="leader-photo">
@@ -505,15 +584,26 @@ function App() {
                       <img src={photo} alt={person.name} />
                     ) : (
                       <span className="leader-initials">
-                        {person.name.split(" ").filter(Boolean).slice(0, 2).map(word => word[0]).join("").toUpperCase()}
+                        {person.name
+                          .split(" ")
+                          .filter(Boolean)
+                          .slice(0, 2)
+                          .map(word => word[0])
+                          .join("")
+                          .toUpperCase()}
                       </span>
                     )}
-                    <span className="leader-number">{String(index + 1).padStart(2, "0")}</span>
+                    <span className="leader-number">
+                      {String(index + 1).padStart(2, "0")}
+                    </span>
                   </div>
+
                   <div className="leader-info">
                     <h4>{person.name}</h4>
                     <p>{person.position}</p>
-                    <span className="leader-council">EXECUTIVE COUNCIL</span>
+                    <span className="leader-council">
+                      EXECUTIVE COUNCIL
+                    </span>
                   </div>
                 </article>
               );
@@ -531,7 +621,10 @@ function App() {
 
           <div className="leaders-grid senate-grid">
             {senateCouncil.map((person, index) => {
-              const photo = executivePhotos[`./assets/executives/${person.photo}`];
+              const photo = executivePhotos[
+                `./assets/executives/${person.photo}`
+              ];
+
               return (
                 <article className="leader-card" key={person.position}>
                   <div className="leader-photo">
@@ -539,15 +632,26 @@ function App() {
                       <img src={photo} alt={person.name} />
                     ) : (
                       <span className="leader-initials">
-                        {person.name.split(" ").filter(Boolean).slice(0, 2).map(word => word[0]).join("").toUpperCase()}
+                        {person.name
+                          .split(" ")
+                          .filter(Boolean)
+                          .slice(0, 2)
+                          .map(word => word[0])
+                          .join("")
+                          .toUpperCase()}
                       </span>
                     )}
-                    <span className="leader-number">{String(index + 1).padStart(2, "0")}</span>
+                    <span className="leader-number">
+                      {String(index + 1).padStart(2, "0")}
+                    </span>
                   </div>
+
                   <div className="leader-info">
                     <h4>{person.name}</h4>
                     <p>{person.position}</p>
-                    <span className="leader-council">SENATE COUNCIL</span>
+                    <span className="leader-council">
+                      SENATE COUNCIL
+                    </span>
                   </div>
                 </article>
               );
