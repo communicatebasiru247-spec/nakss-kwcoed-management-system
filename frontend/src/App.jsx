@@ -1,5 +1,5 @@
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Menu, X, ArrowRight, Users, ShieldCheck,
   GraduationCap, HeartHandshake, Target,
@@ -7,6 +7,9 @@ import {
 } from "lucide-react";
 import Register from "./Register";
 import Login from "./Login";
+import Application from "./Application";
+import Dashboard from "./Dashboard";
+import { supabase } from "./lib/supabase";
 import nakssLogo from "./assets/nakss-logo.jpg";
 import kwcoedLogo from "./assets/kwcoed-logo.jpg";
 import "./App.css";
@@ -44,6 +47,7 @@ const senateCouncil = [
 function App() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [currentPage, setCurrentPage] = useState("home");
+  const [memberProfile, setMemberProfile] = useState(null);
 
   const closeMenu = () => setMenuOpen(false);
 
@@ -64,6 +68,137 @@ function App() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
+  // Restore authenticated member access after a page refresh.
+  useEffect(() => {
+    let mounted = true;
+    let requestId = 0;
+
+    async function verifySession(session) {
+      const currentRequest = ++requestId;
+
+      if (!session?.user) {
+        if (!mounted) return;
+
+        setMemberProfile(null);
+        setCurrentPage(current =>
+          current === "dashboard" ? "home" : current
+        );
+        return;
+      }
+
+      try {
+        const userId = session.user.id;
+
+        const [applicationResult, profileResult] =
+          await Promise.all([
+            supabase
+              .from("membership_applications")
+              .select("status")
+              .eq("user_id", userId)
+              .maybeSingle(),
+
+            supabase
+              .from("profiles")
+              .select(`
+                id,
+                membership_id,
+                full_name,
+                email,
+                phone,
+                state_of_origin,
+                lga,
+                hometown,
+                matric_number,
+                department,
+                course_of_study,
+                nce_class,
+                academic_session,
+                passport_url,
+                account_status,
+                card_verification_token
+              `)
+              .eq("id", userId)
+              .maybeSingle()
+          ]);
+
+        if (applicationResult.error) {
+          throw applicationResult.error;
+        }
+
+        if (profileResult.error) {
+          throw profileResult.error;
+        }
+
+        if (!mounted || currentRequest !== requestId) return;
+
+        const application = applicationResult.data;
+        const profile = profileResult.data;
+
+        if (
+          application?.status === "approved" &&
+          profile?.account_status === "active"
+        ) {
+          setMemberProfile(profile);
+          setCurrentPage("dashboard");
+        } else {
+          setMemberProfile(null);
+
+          setCurrentPage(current =>
+            current === "dashboard" ? "home" : current
+          );
+        }
+
+      } catch (error) {
+        console.error("Session verification error:", error);
+
+        if (!mounted || currentRequest !== requestId) return;
+
+        setMemberProfile(null);
+
+        setCurrentPage(current =>
+          current === "dashboard" ? "home" : current
+        );
+      }
+    }
+
+    // Defer database requests outside the auth callback.
+    const {
+      data: { subscription }
+    } = supabase.auth.onAuthStateChange(
+      (_event, session) => {
+        setTimeout(() => {
+          if (mounted) {
+            verifySession(session);
+          }
+        }, 0);
+      }
+    );
+
+    return () => {
+      mounted = false;
+      requestId++;
+      subscription.unsubscribe();
+    };
+  }, []);
+
+  function handleAuthenticated(profile) {
+    setMemberProfile(profile);
+    setCurrentPage("dashboard");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  async function handleLogout() {
+    const { error } = await supabase.auth.signOut();
+
+    if (error) {
+      console.error("Logout error:", error);
+    }
+
+    setMemberProfile(null);
+    setCurrentPage("home");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
   if (currentPage === "register") {
     return (
       <Register
@@ -78,6 +213,24 @@ function App() {
       <Login
         onBack={goHome}
         onRegister={openRegistration}
+        onAuthenticated={handleAuthenticated}
+        onApplicationRequired={() => {
+          setCurrentPage("application");
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }}
+      />
+    );
+  }
+
+  if (currentPage === "application") {
+    return <Application onBack={openLogin} />;
+  }
+
+  if (currentPage === "dashboard" && memberProfile) {
+    return (
+      <Dashboard
+        member={memberProfile}
+        onLogout={handleLogout}
       />
     );
   }
