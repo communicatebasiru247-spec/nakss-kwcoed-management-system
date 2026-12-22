@@ -5,6 +5,7 @@ import {
   Building2, BookOpen, GraduationCap, CalendarDays,
   ImagePlus, LockKeyhole, Eye, EyeOff, Send, Users
 } from "lucide-react";
+import { supabase } from "./lib/supabase";
 import "./Register.css";
 
 export default function Register({ onBack, onLogin }) {
@@ -13,43 +14,131 @@ export default function Register({ onBack, onLogin }) {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
   const [message, setMessage] = useState("");
+  const [messageType, setMessageType] = useState("error");
+  const [loading, setLoading] = useState(false);
+
+  function showNotice(text, type = "error") {
+    setMessage(text);
+    setMessageType(type);
+  }
 
   function choosePhoto(e) {
     const file = e.target.files?.[0];
     if (!file) return;
 
     if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
-      setMessage("Please select a JPG, PNG or WEBP image.");
+      showNotice("Please select a JPG, PNG or WEBP image.");
+      e.target.value = "";
       return;
     }
 
     if (file.size > 2 * 1024 * 1024) {
-      setMessage("Passport photograph must not exceed 2MB.");
+      showNotice("Passport photograph must not exceed 2MB.");
+      e.target.value = "";
       return;
     }
 
-    setMessage("");
     setPhoto(file);
     setPreview(URL.createObjectURL(file));
+    showNotice("");
   }
 
-  function submitForm(e) {
+  async function submitForm(e) {
     e.preventDefault();
-    const data = new FormData(e.currentTarget);
 
-    if (data.get("password") !== data.get("confirmPassword")) {
-      setMessage("Your passwords do not match.");
+    if (loading) return;
+
+    const form = e.currentTarget;
+    const data = new FormData(form);
+
+    const password = data.get("password");
+    const confirmPassword = data.get("confirmPassword");
+
+    if (password !== confirmPassword) {
+      showNotice("Your passwords do not match.");
+      return;
+    }
+
+    if (password.length < 8) {
+      showNotice("Your password must contain at least 8 characters.");
       return;
     }
 
     if (!photo) {
-      setMessage("Please upload your passport photograph.");
+      showNotice("Please upload your passport photograph.");
       return;
     }
 
-    setMessage(
-      "Your form passed the initial checks. Actual application submission will be enabled after database integration. Nothing has been submitted or saved yet."
-    );
+    setLoading(true);
+    showNotice("");
+
+    try {
+      const email = String(data.get("email")).trim().toLowerCase();
+
+      const applicantDetails = {
+        full_name: String(data.get("fullName")).trim(),
+        phone: String(data.get("phone")).trim(),
+        state_of_origin: String(data.get("state")).trim(),
+        lga: String(data.get("lga")).trim(),
+        hometown: String(data.get("hometown")).trim(),
+        matric_number: String(data.get("matricNumber")).trim(),
+        department: String(data.get("department")).trim(),
+        course_of_study: String(data.get("course")).trim(),
+        nce_class: String(data.get("nceClass")),
+        academic_session: String(data.get("session"))
+      };
+
+      const { data: result, error } = await supabase.auth.signUp({
+        email,
+        password,
+        options: {
+          emailRedirectTo: `${window.location.origin}/`,
+          data: applicantDetails
+        }
+      });
+
+      if (error) {
+        throw error;
+      }
+
+      if (!result.user) {
+        throw new Error("Account creation could not be confirmed. Please try again.");
+      }
+
+      if (result.session) {
+        showNotice(
+          "Your account has been created. Please continue to login to complete your membership application and upload your passport.",
+          "success"
+        );
+      } else {
+        showNotice(
+          "Your registration account has been created successfully! Please check your email and click the verification link. After verification, log in to complete your membership application and upload your passport photograph.",
+          "success"
+        );
+      }
+
+      form.reset();
+      setPhoto(null);
+
+      if (preview) {
+        URL.revokeObjectURL(preview);
+        setPreview("");
+      }
+    } catch (error) {
+      console.error("Registration error:", error);
+
+      let errorMessage = error.message || "Registration failed. Please try again.";
+
+      if (errorMessage.toLowerCase().includes("already registered")) {
+        errorMessage = "An account with this email address already exists. Please log in instead.";
+      } else if (errorMessage.toLowerCase().includes("rate limit")) {
+        errorMessage = "Too many registration attempts. Please wait a little and try again.";
+      }
+
+      showNotice(errorMessage);
+    } finally {
+      setLoading(false);
+    }
   }
 
   function Field({ icon: Icon, label, children }) {
@@ -72,7 +161,7 @@ export default function Register({ onBack, onLogin }) {
       </div>
 
       <header className="reg-header">
-        <button className="reg-brand" onClick={onBack}>
+        <button className="reg-brand" onClick={onBack} type="button">
           <span className="reg-logo">N<span>K</span></span>
           <span>
             <strong>National Association<br />of Kwara State Students</strong>
@@ -81,11 +170,11 @@ export default function Register({ onBack, onLogin }) {
         </button>
 
         <nav>
-          <button onClick={onBack}>Home</button>
-          <button onClick={onBack}>About</button>
-          <button onClick={onBack}>Activities</button>
-          <button onClick={onBack}>Contact</button>
-          <button className="reg-nav-login" onClick={onLogin}>
+          <button onClick={onBack} type="button">Home</button>
+          <button onClick={onBack} type="button">About</button>
+          <button onClick={onBack} type="button">Activities</button>
+          <button onClick={onBack} type="button">Contact</button>
+          <button className="reg-nav-login" onClick={onLogin} type="button">
             <Users size={16} /> Login
           </button>
         </nav>
@@ -145,18 +234,23 @@ export default function Register({ onBack, onLogin }) {
               <Field icon={UserRound} label="Full Name">
                 <input name="fullName" placeholder="Enter full name" required />
               </Field>
+
               <Field icon={Mail} label="Email Address">
                 <input type="email" name="email" placeholder="Email address" required />
               </Field>
+
               <Field icon={Phone} label="Phone Number">
                 <input type="tel" name="phone" placeholder="Phone number" required />
               </Field>
+
               <Field icon={MapPin} label="State of Origin">
                 <input name="state" placeholder="State of origin" required />
               </Field>
+
               <Field icon={Building2} label="L.G.A">
                 <input name="lga" placeholder="Local Government Area" required />
               </Field>
+
               <Field icon={Home} label="Hometown">
                 <input name="hometown" placeholder="Hometown" required />
               </Field>
@@ -170,12 +264,15 @@ export default function Register({ onBack, onLogin }) {
               <Field icon={Building2} label="Matriculation Number">
                 <input name="matricNumber" placeholder="Matriculation number" required />
               </Field>
+
               <Field icon={BookOpen} label="Department">
                 <input name="department" placeholder="Department" required />
               </Field>
+
               <Field icon={BookOpen} label="Course of Study">
                 <input name="course" placeholder="Course of study" required />
               </Field>
+
               <Field icon={CalendarDays} label="NCE Class">
                 <select name="nceClass" defaultValue="" required>
                   <option value="" disabled>Select class</option>
@@ -184,6 +281,7 @@ export default function Register({ onBack, onLogin }) {
                   <option>NCE III</option>
                 </select>
               </Field>
+
               <Field icon={CalendarDays} label="Academic Session">
                 <select name="session" defaultValue="" required>
                   <option value="" disabled>Select session</option>
@@ -204,13 +302,16 @@ export default function Register({ onBack, onLogin }) {
               ) : (
                 <ImagePlus size={42} />
               )}
+
               <strong>{photo ? photo.name : "Upload Passport Photograph *"}</strong>
               <span>JPEG, PNG or WEBP (Maximum: 2MB)</span>
+
               <input
                 type="file"
                 accept="image/jpeg,image/png,image/webp"
                 onChange={choosePhoto}
               />
+
               <small>Tap to choose photograph</small>
             </label>
 
@@ -228,7 +329,11 @@ export default function Register({ onBack, onLogin }) {
                     placeholder="Minimum 8 characters"
                     required
                   />
-                  <button type="button" onClick={() => setShowPassword(!showPassword)}>
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword(!showPassword)}
+                    aria-label="Toggle password visibility"
+                  >
                     {showPassword ? <EyeOff /> : <Eye />}
                   </button>
                 </div>
@@ -243,7 +348,11 @@ export default function Register({ onBack, onLogin }) {
                     placeholder="Confirm password"
                     required
                   />
-                  <button type="button" onClick={() => setShowConfirm(!showConfirm)}>
+                  <button
+                    type="button"
+                    onClick={() => setShowConfirm(!showConfirm)}
+                    aria-label="Toggle confirm password visibility"
+                  >
                     {showConfirm ? <EyeOff /> : <Eye />}
                   </button>
                 </div>
@@ -255,15 +364,27 @@ export default function Register({ onBack, onLogin }) {
               I agree to the terms and conditions of NAKSS KWCOED Ilorin Chapter.
             </label>
 
-            {message && <div className="reg-message">{message}</div>}
+            {message && (
+              <div
+                className={`reg-message ${messageType === "success" ? "success" : ""}`}
+                role="status"
+              >
+                {message}
+              </div>
+            )}
 
-            <button className="reg-submit" type="submit">
-              <Send size={18} /> Register Now
+            <button className="reg-submit" type="submit" disabled={loading}>
+              <Send size={18} />
+              {loading ? "Creating Account..." : "Register Now"}
             </button>
 
             <div className="reg-or">or</div>
 
-            <button className="reg-existing" type="button" onClick={onLogin}>
+            <button
+              className="reg-existing"
+              type="button"
+              onClick={onLogin}
+            >
               Already have an account? <strong>Login</strong>
               <ArrowRight size={16} />
             </button>
