@@ -5,7 +5,8 @@ import {
   GraduationCap, HeartHandshake, Target,
   Eye, Award, ChevronRight
 } from "lucide-react";
-import Register from "./pages/public/Register";
+import Register from "./Register";
+import Login from "./Login";
 import "./App.css";
 
 function App() {
@@ -21,7 +22,9 @@ function App() {
   };
 
   const openLogin = () => {
-    alert("Member login is coming soon.");
+    closeMenu();
+    setCurrentPage("login");
+    window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   const goHome = () => {
@@ -34,6 +37,15 @@ function App() {
       <Register
         onBack={goHome}
         onLogin={openLogin}
+      />
+    );
+  }
+
+  if (currentPage === "login") {
+    return (
+      <Login
+        onBack={goHome}
+        onRegister={openRegistration}
       />
     );
   }
