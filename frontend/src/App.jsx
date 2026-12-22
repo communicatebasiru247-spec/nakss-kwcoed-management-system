@@ -5,12 +5,38 @@ import {
   GraduationCap, HeartHandshake, Target,
   Eye, Award, ChevronRight
 } from "lucide-react";
+import Register from "./pages/public/Register";
 import "./App.css";
 
 function App() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [currentPage, setCurrentPage] = useState("home");
 
   const closeMenu = () => setMenuOpen(false);
+
+  const openRegistration = () => {
+    closeMenu();
+    setCurrentPage("register");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  const openLogin = () => {
+    alert("Member login is coming soon.");
+  };
+
+  const goHome = () => {
+    setCurrentPage("home");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  if (currentPage === "register") {
+    return (
+      <Register
+        onBack={goHome}
+        onLogin={openLogin}
+      />
+    );
+  }
 
   return (
     <div className="website">
@@ -46,16 +72,30 @@ function App() {
             <a href="#contact" onClick={closeMenu}>Contact</a>
 
             <div className="mobile-actions">
-              <a href="#membership" onClick={closeMenu}>Member Login</a>
-              <a href="#membership" className="mobile-register" onClick={closeMenu}>
+              <button onClick={() => {
+                closeMenu();
+                openLogin();
+              }}>
+                Member Login
+              </button>
+
+              <button
+                className="mobile-register"
+                onClick={openRegistration}
+              >
                 Join NAKSS
-              </a>
+              </button>
             </div>
           </nav>
 
           <div className="nav-buttons">
-            <a href="#membership" className="login-btn">Member Login</a>
-            <a href="#membership" className="register-btn">Join NAKSS</a>
+            <button className="login-btn" onClick={openLogin}>
+              Member Login
+            </button>
+
+            <button className="register-btn" onClick={openRegistration}>
+              Join NAKSS
+            </button>
           </div>
 
         </div>
@@ -86,9 +126,13 @@ function App() {
             </p>
 
             <div className="hero-actions">
-              <a href="#membership" className="primary-btn">
+              <button
+                className="primary-btn"
+                onClick={openRegistration}
+              >
                 Become a Member <ArrowRight size={18} />
-              </a>
+              </button>
+
               <a href="#about" className="secondary-btn">
                 Discover Our Association
               </a>
@@ -270,14 +314,14 @@ function App() {
             <div className="membership-actions">
               <button
                 className="primary-btn"
-                onClick={() => alert("The membership registration portal will be available when registration is launched.")}
+                onClick={openRegistration}
               >
                 Membership Registration <ArrowRight size={18} />
               </button>
 
               <button
                 className="outline-btn"
-                onClick={() => alert("Member login will be available when the portal is launched.")}
+                onClick={openLogin}
               >
                 Member Login <ChevronRight size={18} />
               </button>
@@ -334,7 +378,10 @@ function App() {
         </div>
 
         <div className="footer-bottom">
-          <p>© {new Date().getFullYear()} NAKSS KWCOED Ilorin Chapter. All Rights Reserved.</p>
+          <p>
+            © {new Date().getFullYear()} NAKSS KWCOED Ilorin Chapter.
+            All Rights Reserved.
+          </p>
           <span>Unity and Strength for Nationalism.</span>
         </div>
       </footer>
@@ -344,4 +391,3 @@ function App() {
 }
 
 export default App;
-
