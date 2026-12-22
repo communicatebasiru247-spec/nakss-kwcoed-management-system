@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 import nakssLogo from "./assets/nakss-logo.jpg";
 import kwcoedLogo from "./assets/kwcoed-logo.jpg";
@@ -60,7 +61,38 @@ export default function Login({
 
       const userId = data.user.id;
 
-      // STEP 1: Verify the membership application.
+      // STEP 1: Check whether this account is Super Admin.
+      const {
+        data: isSuperAdmin,
+        error: roleError
+      } = await supabase.rpc("has_role", {
+        required_role: "super_admin"
+      });
+
+      if (roleError) {
+        console.error("Admin role verification error:", roleError);
+        throw new Error(
+          "Unable to verify your administrator access. Please try again."
+        );
+      }
+
+      // Super Admin does not need a membership application.
+      if (isSuperAdmin === true) {
+        if (typeof onAuthenticated === "function") {
+          onAuthenticated({
+            id: userId,
+            email: data.user.email
+          });
+        } else {
+          throw new Error(
+            "Administrator dashboard is not connected yet."
+          );
+        }
+
+        return;
+      }
+
+      // STEP 2: Ordinary member membership verification.
       const {
         data: application,
         error: applicationError
@@ -77,7 +109,8 @@ export default function Login({
         );
 
         throw new Error(
-          "Membership verification error: " + applicationError.message
+          "Membership verification error: " +
+          applicationError.message
         );
       }
 
@@ -137,7 +170,7 @@ export default function Login({
         return;
       }
 
-      // STEP 2: Verify the member's actual profile.
+      // STEP 3: Verify the approved member profile.
       const {
         data: profile,
         error: profileError
@@ -191,7 +224,7 @@ export default function Login({
         return;
       }
 
-      // STEP 3: Grant dashboard access only after both checks pass.
+      // STEP 4: Allow verified members into their dashboard.
       if (typeof onAuthenticated === "function") {
         onAuthenticated(profile);
       } else {
