@@ -1,0 +1,347 @@
+
+import { useState } from "react";
+import {
+  Menu, X, ArrowRight, Users, ShieldCheck,
+  GraduationCap, HeartHandshake, Target,
+  Eye, Award, ChevronRight
+} from "lucide-react";
+import "./App.css";
+
+function App() {
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  const closeMenu = () => setMenuOpen(false);
+
+  return (
+    <div className="website">
+
+      {/* NAVIGATION */}
+      <header className="header">
+        <div className="nav-container">
+
+          <a href="#home" className="brand" onClick={closeMenu}>
+            <div className="brand-logos">
+              <div className="nakss-logo">N</div>
+              <div className="kwcoed-logo">K</div>
+            </div>
+            <div>
+              <h2>NAKSS <span>KWCOED</span></h2>
+              <small>ILORIN CHAPTER</small>
+            </div>
+          </a>
+
+          <button
+            className="menu-toggle"
+            onClick={() => setMenuOpen(!menuOpen)}
+            aria-label="Toggle navigation"
+          >
+            {menuOpen ? <X /> : <Menu />}
+          </button>
+
+          <nav className={menuOpen ? "nav-links open" : "nav-links"}>
+            <a href="#home" onClick={closeMenu}>Home</a>
+            <a href="#about" onClick={closeMenu}>About Us</a>
+            <a href="#mission" onClick={closeMenu}>Mission & Vision</a>
+            <a href="#leadership" onClick={closeMenu}>Leadership</a>
+            <a href="#contact" onClick={closeMenu}>Contact</a>
+
+            <div className="mobile-actions">
+              <a href="#membership" onClick={closeMenu}>Member Login</a>
+              <a href="#membership" className="mobile-register" onClick={closeMenu}>
+                Join NAKSS
+              </a>
+            </div>
+          </nav>
+
+          <div className="nav-buttons">
+            <a href="#membership" className="login-btn">Member Login</a>
+            <a href="#membership" className="register-btn">Join NAKSS</a>
+          </div>
+
+        </div>
+      </header>
+
+      {/* HERO */}
+      <main>
+        <section className="hero" id="home">
+          <div className="hero-overlay"></div>
+
+          <div className="hero-content">
+            <div className="hero-tag">
+              <span></span>
+              OFFICIAL CHAPTER WEBSITE
+            </div>
+
+            <h1>
+              United in Purpose.
+              <br />
+              Stronger Through <span>Unity.</span>
+            </h1>
+
+            <p>
+              Welcome to the National Association of Kwara State
+              Students, Kwara State College of Education, Ilorin
+              Chapter. A community committed to student welfare,
+              purposeful leadership, representation and progress.
+            </p>
+
+            <div className="hero-actions">
+              <a href="#membership" className="primary-btn">
+                Become a Member <ArrowRight size={18} />
+              </a>
+              <a href="#about" className="secondary-btn">
+                Discover Our Association
+              </a>
+            </div>
+
+            <div className="hero-highlights">
+              <div>
+                <strong>UNITY</strong>
+                <small>One united community</small>
+              </div>
+              <div>
+                <strong>LEADERSHIP</strong>
+                <small>Building future leaders</small>
+              </div>
+              <div>
+                <strong>PROGRESS</strong>
+                <small>Moving forward together</small>
+              </div>
+            </div>
+          </div>
+
+          <div className="hero-decoration"></div>
+        </section>
+
+        {/* IDENTITY STRIP */}
+        <section className="identity-strip">
+          <div className="identity-item">
+            <div className="identity-logo nakss-mark">NAKSS</div>
+            <div>
+              <h3>National Association of Kwara State Students</h3>
+              <p>KWCOED, Ilorin Chapter</p>
+            </div>
+          </div>
+
+          <div className="identity-divider"></div>
+
+          <div className="identity-item">
+            <div className="identity-logo school-mark">KWCOED</div>
+            <div>
+              <h3>Kwara State College of Education</h3>
+              <p>Ilorin, Kwara State, Nigeria</p>
+            </div>
+          </div>
+        </section>
+
+        {/* ABOUT */}
+        <section className="about-section section" id="about">
+          <div className="about-visual">
+            <div className="visual-pattern"></div>
+            <div className="visual-content">
+              <span>OUR COMMUNITY</span>
+              <h2>One Association.<br />One Vision.</h2>
+              <p>
+                Building a stronger community through unity,
+                representation and responsible leadership.
+              </p>
+              <div className="visual-symbol">
+                <Users size={38} />
+              </div>
+            </div>
+          </div>
+
+          <div className="about-content">
+            <span className="section-label">WHO WE ARE</span>
+            <h2>About Our Association</h2>
+            <p>
+              The National Association of Kwara State Students
+              (NAKSS), KWCOED Ilorin Chapter, brings together
+              students of Kwara State origin within the institution.
+            </p>
+            <p>
+              Through effective representation, responsible
+              leadership and collective participation, we work
+              towards promoting the welfare, interests and
+              development of our members.
+            </p>
+
+            <div className="about-points">
+              <div><ShieldCheck /> Student representation and advocacy</div>
+              <div><HeartHandshake /> Welfare and community development</div>
+              <div><GraduationCap /> Educational support and empowerment</div>
+            </div>
+          </div>
+        </section>
+
+        {/* MOTTO */}
+        <section className="motto-section">
+          <div className="motto-inner">
+            <span>OUR OFFICIAL MOTTO</span>
+            <h2>Unity and Strength for Nationalism.</h2>
+            <p>Standing together. Growing together. Achieving together.</p>
+          </div>
+        </section>
+
+        {/* MISSION AND VISION */}
+        <section className="values-section section" id="mission">
+          <div className="section-heading">
+            <span className="section-label">OUR PURPOSE</span>
+            <h2>Driven by Purpose.<br />Guided by Vision.</h2>
+            <p>
+              Our commitment to building a united, progressive
+              and empowered student community.
+            </p>
+          </div>
+
+          <div className="values-grid">
+            <article className="value-card">
+              <div className="value-icon"><Target /></div>
+              <span>01 / OUR MISSION</span>
+              <h3>Our Mission</h3>
+              <p>
+                To promote the welfare, unity and interests of all
+                Kwara State students through effective representation,
+                quality leadership, educational support, advocacy,
+                empowerment and the promotion of peace, justice
+                and solidarity.
+              </p>
+            </article>
+
+            <article className="value-card">
+              <div className="value-icon"><Eye /></div>
+              <span>02 / OUR VISION</span>
+              <h3>Our Vision</h3>
+              <p>
+                To build a united, progressive and intellectually
+                empowered community of Kwara State students,
+                committed to academic excellence, leadership
+                development, equal opportunities and the overall
+                advancement of the association and society.
+              </p>
+            </article>
+
+            <article className="value-card">
+              <div className="value-icon"><Award /></div>
+              <span>03 / OUR VALUES</span>
+              <h3>Our Core Values</h3>
+              <p>
+                Unity, integrity, accountability, responsible
+                leadership, mutual respect, equal opportunities
+                and collective advancement.
+              </p>
+            </article>
+          </div>
+        </section>
+
+        {/* LEADERSHIP */}
+        <section className="leadership-section section" id="leadership">
+          <div className="leadership-inner">
+            <div>
+              <span className="section-label">RESPONSIBLE LEADERSHIP</span>
+              <h2>Leadership That<br />Serves the People.</h2>
+              <p>
+                Our Executive Council and Senate Council work
+                towards effective representation, accountability
+                and the advancement of our association.
+              </p>
+            </div>
+
+            <div className="leadership-icon">
+              <Users size={55} />
+              <span>UNITY • SERVICE • ACCOUNTABILITY</span>
+            </div>
+          </div>
+        </section>
+
+        {/* MEMBERSHIP */}
+        <section className="membership-section section" id="membership">
+          <div className="membership-box">
+            <div className="membership-icon">
+              <GraduationCap size={38} />
+            </div>
+            <span className="section-label">BECOME PART OF US</span>
+            <h2>Your Association.<br />Your Voice. Your Community.</h2>
+            <p>
+              Be part of a united community working towards
+              a stronger future for Kwara State students.
+            </p>
+
+            <div className="membership-actions">
+              <button
+                className="primary-btn"
+                onClick={() => alert("The membership registration portal will be available when registration is launched.")}
+              >
+                Membership Registration <ArrowRight size={18} />
+              </button>
+
+              <button
+                className="outline-btn"
+                onClick={() => alert("Member login will be available when the portal is launched.")}
+              >
+                Member Login <ChevronRight size={18} />
+              </button>
+            </div>
+          </div>
+        </section>
+
+        {/* CONTACT */}
+        <section className="contact-section" id="contact">
+          <div>
+            <span className="section-label">STAY CONNECTED</span>
+            <h2>Let's Build a Stronger Community Together.</h2>
+            <p>
+              NAKSS KWCOED Ilorin Chapter — Unity and Strength
+              for Nationalism.
+            </p>
+          </div>
+          <a href="#home" className="back-top">
+            Back to Top ↑
+          </a>
+        </section>
+      </main>
+
+      {/* FOOTER */}
+      <footer className="footer">
+        <div className="footer-content">
+          <div className="footer-brand">
+            <div className="brand-logos">
+              <div className="nakss-logo">N</div>
+              <div className="kwcoed-logo">K</div>
+            </div>
+            <h3>NAKSS KWCOED</h3>
+            <p>
+              National Association of Kwara State Students,
+              Kwara State College of Education, Ilorin Chapter.
+            </p>
+          </div>
+
+          <div>
+            <h4>Quick Links</h4>
+            <a href="#home">Home</a>
+            <a href="#about">About Us</a>
+            <a href="#mission">Mission & Vision</a>
+            <a href="#leadership">Leadership</a>
+          </div>
+
+          <div>
+            <h4>Our Commitment</h4>
+            <p>Unity and solidarity</p>
+            <p>Student welfare</p>
+            <p>Responsible leadership</p>
+            <p>Academic empowerment</p>
+          </div>
+        </div>
+
+        <div className="footer-bottom">
+          <p>© {new Date().getFullYear()} NAKSS KWCOED Ilorin Chapter. All Rights Reserved.</p>
+          <span>Unity and Strength for Nationalism.</span>
+        </div>
+      </footer>
+
+    </div>
+  );
+}
+
+export default App;
+
