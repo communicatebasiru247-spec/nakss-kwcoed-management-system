@@ -8,7 +8,7 @@ import {
   MapPin, Clock, Zap, Handshake, Globe,
   MessageCircle, Send, Video, GraduationCap,
   FileText, CalendarCheck, CircleUserRound,
-  Facebook, Youtube
+  
 } from "lucide-react";
 
 import nakssLogo from "./assets/nakss-logo.jpg";
@@ -449,10 +449,10 @@ export default function Dashboard({ member, onLogout }) {
             </div>
             <div className="footer-socials">
               <span>Follow Us:</span>
-              <a href="#facebook" aria-label="Facebook"><Facebook /></a>
+              <a href="#facebook" aria-label="Facebook"><span style={{fontWeight:800,fontSize:"19px"}}>f</span></a>
               <a href="#whatsapp" aria-label="WhatsApp"><MessageCircle /></a>
               <a href="#telegram" aria-label="Telegram"><Send /></a>
-              <a href="#youtube" aria-label="YouTube"><Youtube /></a>
+              <a href="#youtube" aria-label="YouTube"><span style={{fontWeight:800,fontSize:"17px"}}>▶</span></a>
             </div>
           </footer>
         </div>
