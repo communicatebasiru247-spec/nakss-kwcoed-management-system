@@ -1,0 +1,418 @@
+
+.mg-page {
+  display: grid;
+  gap: 17px;
+  color: #17243b;
+}
+
+.mg-heading,
+.mg-toolbar,
+.mg-dialog-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.mg-eyebrow,
+.mg-heading > div > span {
+  color: #0878b8;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 1.4px;
+}
+
+.mg-heading h2 {
+  margin: 6px 0;
+  color: #09245e;
+  font-size: 23px;
+}
+
+.mg-heading p,
+.mg-toolbar p,
+.mg-muted {
+  margin: 0;
+  color: #8290a4;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.mg-panel {
+  padding: 17px;
+  border: 1px solid #e7edf4;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.mg-panel h3,
+.mg-dialog h3 {
+  margin: 0 0 8px;
+  color: #172b4d;
+  font-size: 14px;
+}
+
+.mg-primary,
+.mg-secondary,
+.mg-small-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 9px 13px;
+  border: 0;
+  border-radius: 7px;
+  font-size: 10px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.mg-primary {
+  background: #0646c8;
+  color: #fff;
+}
+
+.mg-secondary {
+  background: #edf3fa;
+  color: #355477;
+}
+
+.mg-small-button {
+  background: #edf3fa;
+  color: #355477;
+}
+
+.mg-primary:disabled,
+.mg-secondary:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.mg-alert,
+.mg-notice {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 11px;
+  border-radius: 8px;
+  font-size: 11px;
+}
+
+.mg-alert {
+  background: #fff1f0;
+  color: #a53b3b;
+}
+
+.mg-notice {
+  background: #eaf8f0;
+  color: #147653;
+}
+
+.mg-notice button {
+  margin-left: auto;
+  border: 0;
+  background: transparent;
+  color: inherit;
+}
+
+.mg-toolbar {
+  margin-bottom: 12px;
+}
+
+.mg-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.mg-tools input {
+  width: 170px;
+  padding: 9px;
+  border: 1px solid #e1e8f0;
+  border-radius: 7px;
+  outline-color: #0646c8;
+  font-size: 10px;
+}
+
+.mg-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  margin-top: 12px;
+}
+
+.mg-table-wrap table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.mg-table-wrap th {
+  padding: 11px 9px;
+  border-bottom: 1px solid #e9eef5;
+  color: #8a98aa;
+  font-size: 9px;
+  text-transform: uppercase;
+}
+
+.mg-table-wrap td {
+  padding: 11px 9px;
+  border-bottom: 1px solid #f0f3f7;
+  color: #5c6c83;
+  font-size: 10px;
+}
+
+.mg-table-wrap td strong,
+.mg-table-wrap td small {
+  display: block;
+}
+
+.mg-table-wrap td strong {
+  color: #263b59;
+}
+
+.mg-table-wrap td small {
+  max-width: 260px;
+  margin-top: 4px;
+  overflow: hidden;
+  color: #8a98aa;
+  text-overflow: ellipsis;
+  white-space: normal;
+}
+
+.mg-status {
+  display: inline-block;
+  padding: 5px 8px;
+  border-radius: 20px;
+  background: #f0f3f7;
+  color: #53647e;
+  font-size: 8px;
+  font-weight: 800;
+  text-transform: capitalize;
+}
+
+.mg-status.active,
+.mg-status.approved,
+.mg-status.resolved {
+  background: #e6f7ef;
+  color: #14815b;
+}
+
+.mg-status.pending,
+.mg-status.under_review {
+  background: #fff4df;
+  color: #9a6816;
+}
+
+.mg-status.rejected,
+.mg-status.suspended,
+.mg-status.cancelled {
+  background: #fff0f0;
+  color: #bf4141;
+}
+
+.mg-icon {
+  display: inline-grid;
+  width: 29px;
+  height: 29px;
+  margin-right: 4px;
+  place-items: center;
+  border: 1px solid #e5ebf2;
+  border-radius: 6px;
+  background: #fff;
+  color: #365d91;
+  cursor: pointer;
+}
+
+.mg-icon.danger {
+  color: #b83d3d;
+}
+
+.mg-empty {
+  display: flex;
+  min-height: 140px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  color: #8b99aa;
+  font-size: 11px;
+}
+
+.mg-form {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: end;
+  gap: 12px;
+  margin-top: 15px;
+}
+
+.mg-field {
+  display: grid;
+  gap: 6px;
+  margin: 10px 0;
+  color: #53637b;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.mg-field input,
+.mg-field select,
+.mg-field textarea {
+  width: 100%;
+  min-height: 36px;
+  padding: 9px;
+  border: 1px solid #dfe6ef;
+  border-radius: 7px;
+  background: #fff;
+  color: #293c58;
+  font: inherit;
+}
+
+.mg-field input[type="checkbox"] {
+  width: 17px;
+  min-height: 17px;
+}
+
+.mg-checks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.mg-checks label {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: #53637b;
+  font-size: 10px;
+}
+
+.mg-modal {
+  position: fixed;
+  z-index: 220;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 14px;
+  background: #07152d88;
+}
+
+.mg-dialog {
+  width: min(560px, 100%);
+  max-height: 92vh;
+  overflow-y: auto;
+  padding: 20px;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 15px 50px #07152d30;
+}
+
+.mg-dialog-head {
+  margin-bottom: 12px;
+}
+
+.mg-dialog-head h3 {
+  margin: 0;
+}
+
+.mg-dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 15px;
+}
+
+.mg-report-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.mg-report-grid article {
+  padding: 15px;
+  border: 1px solid #e8edf4;
+  border-radius: 9px;
+}
+
+.mg-report-grid span,
+.mg-report-grid strong {
+  display: block;
+}
+
+.mg-report-grid span {
+  color: #7e8ca0;
+  font-size: 10px;
+  text-transform: capitalize;
+}
+
+.mg-report-grid strong {
+  margin-top: 7px;
+  color: #09245e;
+  font-size: 25px;
+}
+
+.mg-setting {
+  display: flex;
+  align-items: flex-start;
+  gap: 13px;
+  padding: 15px 3px;
+  border-bottom: 1px solid #edf1f6;
+  color: #1764aa;
+}
+
+.mg-setting:last-child {
+  border-bottom: 0;
+}
+
+.mg-setting strong {
+  color: #1c3150;
+  font-size: 12px;
+}
+
+.mg-setting p {
+  margin: 5px 0 0;
+  color: #7d8ca0;
+  font-size: 10px;
+  line-height: 1.6;
+}
+
+@media (max-width: 850px) {
+  .mg-form {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .mg-report-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .mg-heading,
+  .mg-toolbar {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .mg-tools {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+
+  .mg-tools input {
+    flex: 1;
+    width: auto;
+  }
+
+  .mg-form {
+    grid-template-columns: 1fr;
+  }
+
+  .mg-report-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .mg-panel {
+    padding: 13px 10px;
+  }
+}
