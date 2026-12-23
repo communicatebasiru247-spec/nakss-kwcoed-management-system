@@ -1,161 +1,178 @@
 
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import {
-  LayoutDashboard, Users, ClipboardList, Crown, Landmark,
-  ShieldCheck, Megaphone, CalendarDays, HeartHandshake,
-  BookOpen, FolderOpen, BarChart3, ScrollText, Settings,
-  Menu, X, Bell, RefreshCw, LogOut, ChevronRight,
-  Clock3, CheckCircle2, AlertCircle, UserCheck, Activity
+  LayoutDashboard,
+  Users,
+  ClipboardList,
+  Crown,
+  Landmark,
+  ShieldCheck,
+  Megaphone,
+  CalendarDays,
+  HeartHandshake,
+  BookOpen,
+  FolderOpen,
+  BarChart3,
+  ScrollText,
+  Settings,
+  Menu,
+  X,
+  LogOut,
+  RefreshCw,
+  Bell,
+  ChevronRight
 } from "lucide-react";
-
 import { supabase } from "./lib/supabase";
 import MembershipModules from "./MembershipModules";
+import ManagementModules from "./ManagementModules";
 import "./Admin.css";
 
-const navigation = [
+const NAVIGATION = [
   {
-    title: "OVERVIEW",
+    title: "MAIN MENU",
     items: [
-      { id: "overview", label: "Dashboard Overview", icon: LayoutDashboard }
-    ]
-  },
-  {
-    title: "MEMBERSHIP",
-    items: [
-      { id: "members", label: "Members", icon: Users },
-      { id: "applications", label: "Applications", icon: ClipboardList }
+      {
+        id: "overview",
+        label: "Dashboard Overview",
+        icon: LayoutDashboard
+      },
+      {
+        id: "members",
+        label: "Members",
+        icon: Users
+      },
+      {
+        id: "applications",
+        label: "Applications",
+        icon: ClipboardList
+      }
     ]
   },
   {
     title: "LEADERSHIP",
     items: [
-      { id: "executive", label: "Executive Council", icon: Crown },
-      { id: "senate", label: "Senate Council", icon: Landmark },
-      { id: "permissions", label: "Permissions", icon: ShieldCheck }
+      {
+        id: "executive",
+        label: "Executive Council",
+        icon: Crown
+      },
+      {
+        id: "senate",
+        label: "Senate Council",
+        icon: Landmark
+      },
+      {
+        id: "permissions",
+        label: "Permissions",
+        icon: ShieldCheck
+      }
     ]
   },
   {
-    title: "ACTIVITIES & CONTENT",
+    title: "ASSOCIATION MANAGEMENT",
     items: [
-      { id: "announcements", label: "News & Announcements", icon: Megaphone },
-      { id: "events", label: "Events", icon: CalendarDays },
-      { id: "welfare", label: "Welfare", icon: HeartHandshake },
-      { id: "resources", label: "Academic Resources", icon: BookOpen },
-      { id: "documents", label: "Documents", icon: FolderOpen }
+      {
+        id: "announcements",
+        label: "News & Announcements",
+        icon: Megaphone
+      },
+      {
+        id: "events",
+        label: "Events",
+        icon: CalendarDays
+      },
+      {
+        id: "welfare",
+        label: "Welfare",
+        icon: HeartHandshake
+      },
+      {
+        id: "academic_resources",
+        label: "Academic Resources",
+        icon: BookOpen
+      },
+      {
+        id: "association_documents",
+        label: "Documents",
+        icon: FolderOpen
+      }
     ]
   },
   {
     title: "SYSTEM",
     items: [
-      { id: "reports", label: "Reports", icon: BarChart3 },
-      { id: "audit", label: "Audit Logs", icon: ScrollText },
-      { id: "settings", label: "System Settings", icon: Settings }
+      {
+        id: "reports",
+        label: "Reports",
+        icon: BarChart3
+      },
+      {
+        id: "audit",
+        label: "Audit Logs",
+        icon: ScrollText
+      },
+      {
+        id: "settings",
+        label: "System Settings",
+        icon: Settings
+      }
     ]
   }
 ];
 
-const moduleInfo = {
-  members: [
-    "Members Management",
-    "View and manage registered NAKSS members.",
-    Users
-  ],
-  applications: [
-    "Membership Applications",
-    "Review and manage membership applications.",
-    ClipboardList
-  ],
-  executive: [
-    "Executive Council",
-    "Manage executive positions and appointments.",
-    Crown
-  ],
-  senate: [
-    "Senate Council",
-    "Manage senate positions and appointments.",
-    Landmark
-  ],
-  permissions: [
-    "Permissions Management",
-    "Control access and responsibilities across the portal.",
-    ShieldCheck
-  ],
-  announcements: [
-    "News & Announcements",
-    "Publish and manage association updates.",
-    Megaphone
-  ],
-  events: [
-    "Events Management",
-    "Organise and manage association events.",
-    CalendarDays
-  ],
-  welfare: [
-    "Welfare Management",
-    "Review and coordinate member welfare requests.",
-    HeartHandshake
-  ],
-  resources: [
-    "Academic Resources",
-    "Manage learning materials and academic support.",
-    BookOpen
-  ],
-  documents: [
-    "Association Documents",
-    "Organise official documents and records.",
-    FolderOpen
-  ],
-  reports: [
-    "Reports & Analytics",
-    "Review membership and association activity reports.",
-    BarChart3
-  ],
-  audit: [
-    "Audit Logs",
-    "Review recorded administrative activities.",
-    ScrollText
-  ],
-  settings: [
-    "System Settings",
-    "Manage system configuration and administration.",
-    Settings
-  ]
+const MODULE_TITLES = {
+  overview: "Dashboard Overview",
+  members: "Members",
+  applications: "Membership Applications",
+  executive: "Executive Council",
+  senate: "Senate Council",
+  permissions: "Permissions",
+  announcements: "News & Announcements",
+  events: "Events",
+  welfare: "Welfare",
+  academic_resources: "Academic Resources",
+  association_documents: "Association Documents",
+  reports: "Reports",
+  audit: "Audit Logs",
+  settings: "System Settings"
 };
 
-function StatCard({ icon: Icon, label, value, note, tone }) {
+function StatCard({ title, value, icon: Icon, description }) {
   return (
-    <article className={`admin-stat-card ${tone}`}>
+    <article className="admin-stat-card">
       <div className="admin-stat-top">
-        <span>{label}</span>
+        <span>{title}</span>
         <div className="admin-stat-icon">
-          <Icon size={20} />
+          <Icon size={19} />
         </div>
       </div>
-
       <strong>{value}</strong>
-      <small>{note}</small>
+      <small>{description}</small>
     </article>
   );
 }
 
-function Admin({ adminProfile, onLogout }) {
+export default function Admin({ adminProfile, onLogout }) {
   const [activeModule, setActiveModule] = useState("overview");
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [loading, setLoading] = useState(true);
-  const [refreshing, setRefreshing] = useState(false);
-
+  const [dashboardError, setDashboardError] = useState("");
   const [stats, setStats] = useState({
     members: 0,
     pending: 0,
     approved: 0,
-    leadership: 0
+    leaders: 0
   });
-
   const [recentApplications, setRecentApplications] = useState([]);
-  const [errorMessage, setErrorMessage] = useState("");
 
-  const loadDashboard = useCallback(async () => {
-    setErrorMessage("");
+  const adminName =
+    adminProfile?.full_name ||
+    adminProfile?.email ||
+    "Super Administrator";
+
+  const loadDashboard = async () => {
+    setLoading(true);
+    setDashboardError("");
 
     try {
       const [
@@ -188,93 +205,269 @@ function Admin({ adminProfile, onLogout }) {
         supabase
           .from("membership_applications")
           .select(
-            "id, full_name, matric_number, department, status, created_at"
+            "id,full_name,matric_number,department,status,created_at"
           )
           .order("created_at", { ascending: false })
-          .limit(5)
+          .limit(6)
       ]);
 
-      const errors = [
-        membersResult.error,
-        pendingResult.error,
-        approvedResult.error,
-        leadershipResult.error,
-        recentResult.error
-      ].filter(Boolean);
+      const failed = [
+        membersResult,
+        pendingResult,
+        approvedResult,
+        leadershipResult,
+        recentResult
+      ].find((result) => result.error);
 
-      if (errors.length) {
-        throw errors[0];
-      }
+      if (failed) throw failed.error;
 
       setStats({
         members: membersResult.count || 0,
         pending: pendingResult.count || 0,
         approved: approvedResult.count || 0,
-        leadership: leadershipResult.count || 0
+        leaders: leadershipResult.count || 0
       });
 
       setRecentApplications(recentResult.data || []);
-
     } catch (error) {
-      console.error("Admin dashboard loading error:", error);
-
-      setErrorMessage(
-        "Some dashboard information could not be loaded. Check database access and try again."
+      setDashboardError(
+        error.message ||
+          "Some dashboard information could not be loaded."
       );
     } finally {
       setLoading(false);
-      setRefreshing(false);
     }
-  }, []);
-
-  useEffect(() => {
-    loadDashboard();
-  }, [loadDashboard]);
-
-  const refreshDashboard = () => {
-    setRefreshing(true);
-    loadDashboard();
   };
 
-  const selectModule = (id) => {
-    setActiveModule(id);
+  useEffect(() => {
+    if (activeModule === "overview") {
+      loadDashboard();
+    }
+  }, [activeModule]);
+
+  const selectModule = (module) => {
+    setActiveModule(module);
     setSidebarOpen(false);
   };
 
-  const formattedDate = (value) => {
-    if (!value) return "—";
+  const logout = async () => {
+    const confirmed = window.confirm(
+      "Are you sure you want to sign out?"
+    );
 
-    return new Date(value).toLocaleDateString("en-NG", {
-      day: "numeric",
-      month: "short",
-      year: "numeric"
-    });
+    if (!confirmed) return;
+
+    await onLogout?.();
   };
 
-  const displayName =
-    adminProfile?.full_name ||
-    adminProfile?.email ||
-    "Super Administrator";
+  const renderContent = () => {
+    if (activeModule === "overview") {
+      return (
+        <div className="admin-overview">
+          <div className="admin-welcome">
+            <div>
+              <span className="admin-eyebrow">
+                ADMINISTRATION CENTRE
+              </span>
+              <h2>Welcome back, {adminName}</h2>
+              <p>
+                Monitor membership, leadership and association
+                activities from one central workspace.
+              </p>
+            </div>
 
-  const statusClass = (status) => {
-    if (status === "approved") return "approved";
-    if (status === "rejected") return "rejected";
-    if (status === "under_review") return "review";
-    if (status === "requires_correction") return "correction";
-    return "pending";
+            <button
+              className="admin-refresh"
+              onClick={loadDashboard}
+              disabled={loading}
+            >
+              <RefreshCw size={15} />
+              Refresh Data
+            </button>
+          </div>
+
+          {dashboardError && (
+            <div className="admin-error">
+              {dashboardError}
+            </div>
+          )}
+
+          <div className="admin-stats-grid">
+            <StatCard
+              title="Active Members"
+              value={loading ? "..." : stats.members}
+              icon={Users}
+              description="Approved and active profiles"
+            />
+
+            <StatCard
+              title="Pending Applications"
+              value={loading ? "..." : stats.pending}
+              icon={ClipboardList}
+              description="Awaiting administrative review"
+            />
+
+            <StatCard
+              title="Approved Applications"
+              value={loading ? "..." : stats.approved}
+              icon={ShieldCheck}
+              description="Successfully approved applications"
+            />
+
+            <StatCard
+              title="Active Leaders"
+              value={loading ? "..." : stats.leaders}
+              icon={Crown}
+              description="Current leadership appointments"
+            />
+          </div>
+
+          <div className="admin-overview-grid">
+            <section className="admin-card admin-recent">
+              <div className="admin-card-heading">
+                <div>
+                  <h3>Recent Applications</h3>
+                  <p>Latest membership application activity</p>
+                </div>
+
+                <button
+                  onClick={() => selectModule("applications")}
+                >
+                  View All
+                  <ChevronRight size={15} />
+                </button>
+              </div>
+
+              {loading ? (
+                <div className="admin-empty">
+                  Loading applications...
+                </div>
+              ) : recentApplications.length === 0 ? (
+                <div className="admin-empty">
+                  <ClipboardList size={28} />
+                  <strong>No applications yet</strong>
+                  <span>
+                    New membership applications will appear here.
+                  </span>
+                </div>
+              ) : (
+                <div className="admin-recent-table">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Applicant</th>
+                        <th>Matric Number</th>
+                        <th>Department</th>
+                        <th>Status</th>
+                      </tr>
+                    </thead>
+
+                    <tbody>
+                      {recentApplications.map((item) => (
+                        <tr key={item.id}>
+                          <td>{item.full_name}</td>
+                          <td>{item.matric_number || "—"}</td>
+                          <td>{item.department || "—"}</td>
+                          <td>
+                            <span
+                              className={`admin-status ${item.status}`}
+                            >
+                              {String(item.status || "")
+                                .replaceAll("_", " ")}
+                            </span>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </section>
+
+            <section className="admin-card admin-quick">
+              <h3>Quick Access</h3>
+              <p>Frequently used administration modules</p>
+
+              {[
+                {
+                  id: "applications",
+                  label: "Review Applications",
+                  icon: ClipboardList
+                },
+                {
+                  id: "members",
+                  label: "Manage Members",
+                  icon: Users
+                },
+                {
+                  id: "executive",
+                  label: "Executive Council",
+                  icon: Crown
+                },
+                {
+                  id: "announcements",
+                  label: "Publish Announcement",
+                  icon: Megaphone
+                },
+                {
+                  id: "events",
+                  label: "Manage Events",
+                  icon: CalendarDays
+                }
+              ].map((item) => {
+                const Icon = item.icon;
+
+                return (
+                  <button
+                    className="admin-quick-link"
+                    key={item.id}
+                    onClick={() => selectModule(item.id)}
+                  >
+                    <Icon size={17} />
+                    <span>{item.label}</span>
+                    <ChevronRight size={15} />
+                  </button>
+                );
+              })}
+            </section>
+          </div>
+
+          <div className="admin-system-strip">
+            <div>
+              <span className="admin-online-dot" />
+              <div>
+                <strong>Administration Workspace</strong>
+                <small>
+                  Connected to the NAKSS KWCOED database
+                </small>
+              </div>
+            </div>
+
+            <span className="admin-system-label">
+              SECURE ADMIN ACCESS
+            </span>
+          </div>
+        </div>
+      );
+    }
+
+    if (
+      activeModule === "members" ||
+      activeModule === "applications"
+    ) {
+      return <MembershipModules module={activeModule} />;
+    }
+
+    return (
+      <ManagementModules module={activeModule} />
+    );
   };
-
-  const pageTitle =
-    activeModule === "overview"
-      ? "Dashboard Overview"
-      : moduleInfo[activeModule]?.[0] || "Administration";
 
   return (
     <div className="admin-layout">
-
       {sidebarOpen && (
         <button
-          className="admin-sidebar-backdrop"
+          className="admin-mobile-backdrop"
           aria-label="Close navigation"
           onClick={() => setSidebarOpen(false)}
         />
@@ -282,64 +475,58 @@ function Admin({ adminProfile, onLogout }) {
 
       <aside
         className={`admin-sidebar ${
-          sidebarOpen ? "sidebar-open" : ""
+          sidebarOpen ? "open" : ""
         }`}
       >
         <div className="admin-brand">
           <div className="admin-brand-mark">N</div>
-
           <div>
-            <h2>
-              NAKSS <span>KWCOED</span>
-            </h2>
-            <small>MANAGEMENT SYSTEM</small>
+            <strong>NAKSS KWCOED</strong>
+            <span>MANAGEMENT SYSTEM</span>
           </div>
 
           <button
-            className="admin-mobile-close"
+            className="admin-close-sidebar"
             onClick={() => setSidebarOpen(false)}
-            aria-label="Close sidebar"
           >
-            <X size={20} />
+            <X size={19} />
           </button>
         </div>
 
         <div className="admin-sidebar-profile">
           <div className="admin-avatar">
-            {displayName.trim().charAt(0).toUpperCase()}
+            {adminName.charAt(0).toUpperCase()}
           </div>
 
-          <div className="admin-profile-details">
-            <strong>{displayName}</strong>
-            <span>
-              <span className="admin-online-dot" />
-              Super Admin
-            </span>
+          <div>
+            <strong>{adminName}</strong>
+            <span>Super Administrator</span>
           </div>
         </div>
 
         <nav className="admin-navigation">
-          {navigation.map((group) => (
+          {NAVIGATION.map((group) => (
             <div className="admin-nav-group" key={group.title}>
-              <p className="admin-nav-heading">{group.title}</p>
+              <span className="admin-nav-heading">
+                {group.title}
+              </span>
 
               {group.items.map((item) => {
                 const Icon = item.icon;
+                const active = activeModule === item.id;
 
                 return (
                   <button
                     key={item.id}
                     className={`admin-nav-item ${
-                      activeModule === item.id ? "active" : ""
+                      active ? "active" : ""
                     }`}
                     onClick={() => selectModule(item.id)}
                   >
-                    <Icon size={18} strokeWidth={1.9} />
-
+                    <Icon size={17} />
                     <span>{item.label}</span>
-
-                    {activeModule === item.id && (
-                      <ChevronRight size={16} />
+                    {active && (
+                      <span className="admin-nav-active-mark" />
                     )}
                   </button>
                 );
@@ -349,411 +536,71 @@ function Admin({ adminProfile, onLogout }) {
         </nav>
 
         <div className="admin-sidebar-bottom">
-          <div className="admin-security-note">
-            <ShieldCheck size={19} />
-
-            <div>
-              <strong>Secure workspace</strong>
-              <span>Administrator access</span>
-            </div>
+          <div className="admin-sidebar-motto">
+            <span>OUR MOTTO</span>
+            <strong>Unity and Strength for Nationalism.</strong>
           </div>
 
-          <button className="admin-logout" onClick={onLogout}>
-            <LogOut size={18} />
-            Sign out
+          <button
+            className="admin-logout"
+            onClick={logout}
+          >
+            <LogOut size={17} />
+            Sign Out
           </button>
         </div>
       </aside>
 
       <main className="admin-main">
-
         <header className="admin-topbar">
           <div className="admin-topbar-left">
             <button
               className="admin-menu-button"
               onClick={() => setSidebarOpen(true)}
-              aria-label="Open navigation"
             >
-              <Menu size={22} />
+              <Menu size={21} />
             </button>
 
             <div>
-              <span className="admin-breadcrumb">
-                NAKSS KWCOED / ADMINISTRATION
-              </span>
-
-              <h1>{pageTitle}</h1>
+              <span>NAKSS KWCOED</span>
+              <h1>
+                {MODULE_TITLES[activeModule] ||
+                  "Administration"}
+              </h1>
             </div>
           </div>
 
-          <div className="admin-topbar-actions">
-            <span className="admin-date">
-              <Clock3 size={15} />
+          <div className="admin-topbar-right">
+            <div className="admin-topbar-bell">
+              <Bell size={18} />
+            </div>
 
-              {new Date().toLocaleDateString("en-NG", {
-                weekday: "short",
-                day: "numeric",
-                month: "short",
-                year: "numeric"
-              })}
-            </span>
+            <div className="admin-topbar-user">
+              <div className="admin-avatar small">
+                {adminName.charAt(0).toUpperCase()}
+              </div>
 
-            <button
-              className={`admin-refresh-button ${
-                refreshing ? "spinning" : ""
-              }`}
-              onClick={refreshDashboard}
-              disabled={refreshing}
-              aria-label="Refresh dashboard"
-              title="Refresh dashboard"
-            >
-              <RefreshCw size={18} />
-            </button>
-
-            <div className="admin-topbar-avatar">
-              {displayName.trim().charAt(0).toUpperCase()}
+              <div>
+                <strong>{adminName}</strong>
+                <span>Super Administrator</span>
+              </div>
             </div>
           </div>
         </header>
 
         <div className="admin-content">
-
-          {/* DASHBOARD OVERVIEW */}
-
-          {activeModule === "overview" && (
-            <>
-              <section className="admin-welcome">
-                <div>
-                  <span className="admin-eyebrow">
-                    ADMINISTRATIVE CONTROL CENTRE
-                  </span>
-
-                  <h2>
-                    Welcome back, {displayName.split(" ")[0]}.
-                  </h2>
-
-                  <p>
-                    Here is an overview of your association's management
-                    activities.
-                  </p>
-                </div>
-
-                <div className="admin-welcome-emblem">
-                  <ShieldCheck size={36} />
-                  <span>SUPER ADMIN</span>
-                </div>
-              </section>
-
-              {errorMessage && (
-                <div className="admin-error-message">
-                  <AlertCircle size={18} />
-                  <span>{errorMessage}</span>
-
-                  <button onClick={refreshDashboard}>
-                    Retry
-                  </button>
-                </div>
-              )}
-
-              <section className="admin-section-heading">
-                <div>
-                  <h3>Association Overview</h3>
-                  <p>Membership and leadership at a glance</p>
-                </div>
-
-                <span className="admin-live-label">
-                  <span />
-                  LIVE DATA
-                </span>
-              </section>
-
-              <section className="admin-stats-grid">
-                <StatCard
-                  icon={Users}
-                  label="Active Members"
-                  value={loading ? "—" : stats.members}
-                  note="Approved and active accounts"
-                  tone="blue"
-                />
-
-                <StatCard
-                  icon={ClipboardList}
-                  label="Pending Applications"
-                  value={loading ? "—" : stats.pending}
-                  note="Awaiting administrative review"
-                  tone="cyan"
-                />
-
-                <StatCard
-                  icon={UserCheck}
-                  label="Approved Applications"
-                  value={loading ? "—" : stats.approved}
-                  note="Successfully approved applications"
-                  tone="green"
-                />
-
-                <StatCard
-                  icon={Crown}
-                  label="Active Leaders"
-                  value={loading ? "—" : stats.leadership}
-                  note="Current leadership appointments"
-                  tone="gold"
-                />
-              </section>
-
-              <section className="admin-overview-grid">
-
-                <article className="admin-panel admin-applications-panel">
-                  <div className="admin-panel-heading">
-                    <div>
-                      <h3>Recent Applications</h3>
-                      <p>Latest membership submissions</p>
-                    </div>
-
-                    <button
-                      onClick={() => selectModule("applications")}
-                    >
-                      View all <ChevronRight size={15} />
-                    </button>
-                  </div>
-
-                  {loading ? (
-                    <div className="admin-empty-state">
-                      <RefreshCw
-                        className="admin-loading-icon"
-                        size={22}
-                      />
-                      <span>Loading applications...</span>
-                    </div>
-                  ) : recentApplications.length === 0 ? (
-                    <div className="admin-empty-state">
-                      <ClipboardList size={27} />
-                      <strong>No applications yet</strong>
-                      <span>
-                        New membership applications will appear here.
-                      </span>
-                    </div>
-                  ) : (
-                    <div className="admin-table-wrap">
-                      <table className="admin-table">
-                        <thead>
-                          <tr>
-                            <th>Applicant</th>
-                            <th>Department</th>
-                            <th>Date</th>
-                            <th>Status</th>
-                          </tr>
-                        </thead>
-
-                        <tbody>
-                          {recentApplications.map((application) => (
-                            <tr key={application.id}>
-                              <td>
-                                <strong>
-                                  {application.full_name}
-                                </strong>
-
-                                <small>
-                                  {application.matric_number}
-                                </small>
-                              </td>
-
-                              <td>
-                                {application.department || "—"}
-                              </td>
-
-                              <td>
-                                {formattedDate(application.created_at)}
-                              </td>
-
-                              <td>
-                                <span
-                                  className={`admin-status ${
-                                    statusClass(application.status)
-                                  }`}
-                                >
-                                  {application.status?.replaceAll(
-                                    "_",
-                                    " "
-                                  ) || "Pending"}
-                                </span>
-                              </td>
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
-                    </div>
-                  )}
-                </article>
-
-                <article className="admin-panel admin-quick-panel">
-                  <div className="admin-panel-heading">
-                    <div>
-                      <h3>Quick Access</h3>
-                      <p>Frequently used modules</p>
-                    </div>
-                  </div>
-
-                  <div className="admin-quick-links">
-                    {[
-                      {
-                        id: "applications",
-                        label: "Review applications",
-                        icon: ClipboardList
-                      },
-                      {
-                        id: "members",
-                        label: "Manage members",
-                        icon: Users
-                      },
-                      {
-                        id: "executive",
-                        label: "Leadership appointments",
-                        icon: Crown
-                      },
-                      {
-                        id: "announcements",
-                        label: "Publish announcement",
-                        icon: Megaphone
-                      }
-                    ].map((item) => {
-                      const Icon = item.icon;
-
-                      return (
-                        <button
-                          key={item.id}
-                          onClick={() => selectModule(item.id)}
-                        >
-                          <span>
-                            <Icon size={18} />
-                          </span>
-
-                          <strong>{item.label}</strong>
-                          <ChevronRight size={16} />
-                        </button>
-                      );
-                    })}
-                  </div>
-                </article>
-              </section>
-
-              <section className="admin-bottom-grid">
-
-                <article className="admin-panel admin-status-panel">
-                  <div className="admin-panel-heading">
-                    <div>
-                      <h3>System Status</h3>
-                      <p>Administrative workspace</p>
-                    </div>
-
-                    <span className="admin-system-healthy">
-                      <span />
-                      READY
-                    </span>
-                  </div>
-
-                  <div className="admin-system-row">
-                    <span>
-                      <Activity size={17} />
-                      Management portal
-                    </span>
-                    <strong>Active</strong>
-                  </div>
-
-                  <div className="admin-system-row">
-                    <span>
-                      <ShieldCheck size={17} />
-                      Access control
-                    </span>
-                    <strong>Protected</strong>
-                  </div>
-
-                  <div className="admin-system-row">
-                    <span>
-                      <Users size={17} />
-                      Leadership assignments
-                    </span>
-                    <strong>{stats.leadership} active</strong>
-                  </div>
-                </article>
-
-                <article className="admin-panel admin-notice-panel">
-                  <div className="admin-notice-icon">
-                    <Bell size={21} />
-                  </div>
-
-                  <div>
-                    <h3>Administrative Notice</h3>
-                    <p>
-                      Leadership positions are available for appointment.
-                      Assigned officers and permissions can be configured
-                      when eligible accounts are available.
-                    </p>
-                  </div>
-                </article>
-              </section>
-            </>
-          )}
-
-          {/* MEMBERS AND APPLICATIONS */}
-
-          {(activeModule === "members" ||
-            activeModule === "applications") && (
-            <MembershipModules module={activeModule} />
-          )}
-
-          {/* OTHER MODULES — TO BE BUILT */}
-
-          {activeModule !== "overview" &&
-            activeModule !== "members" &&
-            activeModule !== "applications" && (
-              <section className="admin-module-placeholder">
-                {(() => {
-                  const info = moduleInfo[activeModule];
-                  const Icon = info[2];
-
-                  return (
-                    <>
-                      <div className="admin-module-icon">
-                        <Icon size={32} />
-                      </div>
-
-                      <span className="admin-eyebrow">
-                        MANAGEMENT MODULE
-                      </span>
-
-                      <h2>{info[0]}</h2>
-                      <p>{info[1]}</p>
-
-                      <div className="admin-module-coming">
-                        <CheckCircle2 size={17} />
-                        Module navigation is ready
-                      </div>
-
-                      <p className="admin-module-note">
-                        This module will be developed before the
-                        database integration stage.
-                      </p>
-                    </>
-                  );
-                })()}
-              </section>
-            )}
-
-          <footer className="admin-footer">
-            <span>
-              © {new Date().getFullYear()} NAKSS KWCOED Ilorin Chapter
-            </span>
-
-            <span>
-              Unity and Strength for Nationalism.
-            </span>
-          </footer>
-
+          {renderContent()}
         </div>
+
+        <footer className="admin-footer">
+          <span>
+            NAKSS KWCOED Management System
+          </span>
+          <span>
+            Unity and Strength for Nationalism.
+          </span>
+        </footer>
       </main>
     </div>
   );
 }
-
-export default Admin;
