@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 import {
   LayoutDashboard, UserRound, IdCard, CalendarDays,
@@ -6,7 +7,8 @@ import {
   Users, ShieldCheck, ArrowUpRight, ArrowRight,
   MapPin, Clock, Zap, Handshake, Globe,
   MessageCircle, Send, Video, GraduationCap,
-  FileText, CalendarCheck, CircleUserRound
+  FileText, CalendarCheck, CircleUserRound,
+  Facebook, Youtube
 } from "lucide-react";
 
 import nakssLogo from "./assets/nakss-logo.jpg";
