@@ -1,20 +1,19 @@
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   LayoutDashboard, UserRound, IdCard, CalendarDays,
   Megaphone, HeartHandshake, FolderOpen, ChartColumn,
   Settings, LogOut, Bell, ChevronDown, Menu, X,
   Users, ShieldCheck, ArrowUpRight, ArrowRight,
-  MapPin, Clock, Zap, Handshake, Globe,
-  MessageCircle, Send, Video, GraduationCap,
-  FileText, CalendarCheck, CircleUserRound,
-  
+  Zap, Handshake, MessageCircle, Send, GraduationCap,
+  FileText, CalendarCheck, CircleUserRound, Clock,
+  MapPin
 } from "lucide-react";
 
+import { supabase } from "./lib/supabase";
 import nakssLogo from "./assets/nakss-logo.jpg";
 import kwcoedLogo from "./assets/kwcoed-logo.jpg";
 import campusBackground from "./assets/campus-background.jpg";
-
 import "./Dashboard.css";
 
 const navigation = [
@@ -29,12 +28,54 @@ const navigation = [
   { label: "Settings", icon: Settings }
 ];
 
+function formatDate(value) {
+  if (!value) return "Date not specified";
+
+  const date = new Date(value);
+
+  if (Number.isNaN(date.getTime())) return "Date not specified";
+
+  return date.toLocaleDateString("en-NG", {
+    day: "numeric",
+    month: "short",
+    year: "numeric"
+  });
+}
+
+function formatDateTime(value) {
+  if (!value) return "";
+
+  const date = new Date(value);
+
+  if (Number.isNaN(date.getTime())) return "";
+
+  return date.toLocaleString("en-NG", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    hour: "numeric",
+    minute: "2-digit"
+  });
+}
+
 export default function Dashboard({ member, onLogout }) {
   const [activePage, setActivePage] = useState("Dashboard");
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
 
+  const [announcements, setAnnouncements] = useState([]);
+  const [events, setEvents] = useState([]);
+
+  const [totalMembers, setTotalMembers] = useState("—");
+  const [announcementCount, setAnnouncementCount] = useState("—");
+  const [eventCount, setEventCount] = useState("—");
+
+  const [loading, setLoading] = useState(true);
+  const [dataError, setDataError] = useState("");
+  const [passportUrl, setPassportUrl] = useState("");
+
   const fullName = member?.full_name || "NAKSS Member";
+
   const initials = fullName
     .split(" ")
     .filter(Boolean)
@@ -43,11 +84,236 @@ export default function Dashboard({ member, onLogout }) {
     .join("")
     .toUpperCase();
 
-  const passport = member?.passport_url;
+  const membershipStatus = member?.account_status || "active";
+
+  const isActiveMember =
+    membershipStatus.toLowerCase() === "active";
 
   function navigate(page) {
     setActivePage(page);
     setSidebarOpen(false);
+    setNotificationsOpen(false);
+  }
+
+  useEffect(() => {
+    let mounted = true;
+
+    async function loadDashboardData() {
+      setLoading(true);
+      setDataError("");
+
+      const now = new Date().toISOString();
+
+      try {
+        const [
+          memberCountResult,
+          announcementResult,
+          eventResult
+        ] = await Promise.all([
+          supabase
+            .from("profiles")
+            .select("id", { count: "exact", head: true })
+            .eq("account_status", "active"),
+
+          supabase
+            .from("announcements")
+            .select(
+              "id,title,content,category,published_at,created_at"
+            )
+            .eq("is_published", true)
+            .order("published_at", {
+              ascending: false,
+              nullsFirst: false
+            })
+            .limit(10),
+
+          supabase
+            .from("events")
+            .select(
+              "id,title,description,venue,event_date,event_end_date,status"
+            )
+            .eq("status", "upcoming")
+            .gte("event_date", now)
+            .order("event_date", { ascending: true })
+            .limit(10)
+        ]);
+
+        if (!mounted) return;
+
+        if (!memberCountResult.error &&
+            memberCountResult.count !== null) {
+          setTotalMembers(memberCountResult.count);
+        }
+
+        if (announcementResult.error) {
+          console.error(
+            "Announcement loading error:",
+            announcementResult.error
+          );
+        } else {
+          setAnnouncements(announcementResult.data || []);
+          setAnnouncementCount(
+            announcementResult.data?.length || 0
+          );
+        }
+
+        if (eventResult.error) {
+          console.error(
+            "Event loading error:",
+            eventResult.error
+          );
+        } else {
+          setEvents(eventResult.data || []);
+          setEventCount(eventResult.data?.length || 0);
+        }
+
+        if (
+          memberCountResult.error ||
+          announcementResult.error ||
+          eventResult.error
+        ) {
+          setDataError(
+            "Some dashboard information could not be loaded. Please refresh or try again later."
+          );
+        }
+      } catch (error) {
+        console.error("Dashboard loading error:", error);
+
+        if (mounted) {
+          setDataError(
+            "Unable to load dashboard information. Please try again."
+          );
+        }
+      } finally {
+        if (mounted) setLoading(false);
+      }
+    }
+
+    loadDashboardData();
+
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    let mounted = true;
+
+    async function loadPassport() {
+      setPassportUrl("");
+
+      if (!member?.passport_url) return;
+
+      const passportPath = member.passport_url;
+
+      // Support an existing full URL if one is already stored.
+      if (
+        passportPath.startsWith("https://") ||
+        passportPath.startsWith("http://")
+      ) {
+        if (mounted) setPassportUrl(passportPath);
+        return;
+      }
+
+      const { data, error } = await supabase.storage
+        .from("member-passports")
+        .createSignedUrl(passportPath, 3600);
+
+      if (!mounted) return;
+
+      if (error) {
+        console.error("Passport loading error:", error);
+        return;
+      }
+
+      setPassportUrl(data?.signedUrl || "");
+    }
+
+    loadPassport();
+
+    return () => {
+      mounted = false;
+    };
+  }, [member?.passport_url]);
+
+  function renderAnnouncement(item) {
+    return (
+      <article
+        className="member-record"
+        key={item.id}
+        style={{
+          padding: "16px",
+          borderBottom: "1px solid #edf0f5"
+        }}
+      >
+        <div style={{
+          display: "flex",
+          justifyContent: "space-between",
+          gap: "12px",
+          flexWrap: "wrap"
+        }}>
+          <strong>{item.title}</strong>
+          <small style={{ color: "#087a48" }}>
+            {item.category || "Announcement"}
+          </small>
+        </div>
+
+        <p style={{
+          color: "#718078",
+          lineHeight: 1.6,
+          margin: "9px 0"
+        }}>
+          {item.content || "No additional details provided."}
+        </p>
+
+        <small style={{ color: "#8791a2" }}>
+          {formatDate(item.published_at || item.created_at)}
+        </small>
+      </article>
+    );
+  }
+
+  function renderEvent(item) {
+    return (
+      <article
+        className="member-record"
+        key={item.id}
+        style={{
+          padding: "16px",
+          borderBottom: "1px solid #edf0f5"
+        }}
+      >
+        <strong>{item.title}</strong>
+
+        <p style={{
+          color: "#718078",
+          lineHeight: 1.6,
+          margin: "8px 0"
+        }}>
+          {item.description || "Event details will be provided by the association."}
+        </p>
+
+        <div style={{
+          display: "flex",
+          flexWrap: "wrap",
+          gap: "14px",
+          color: "#718078",
+          fontSize: "13px"
+        }}>
+          <span>
+            <CalendarDays size={14} />
+            {" "}{formatDate(item.event_date)}
+          </span>
+
+          {item.venue && (
+            <span>
+              <MapPin size={14} />
+              {" "}{item.venue}
+            </span>
+          )}
+        </div>
+      </article>
+    );
   }
 
   function renderContent() {
@@ -55,36 +321,47 @@ export default function Dashboard({ member, onLogout }) {
       return (
         <>
           <section className="member-welcome">
-            <div className="welcome-content">
-              <span className="welcome-script">Welcome Back,</span>
+            <div className="welcome-text">
+              <span>NAKSS KWCOED MEMBER PORTAL</span>
+              <h2>Welcome Back,</h2>
               <h1>{fullName}!</h1>
               <p>
                 Your active membership keeps us stronger together.
                 Thank you for being part of our community.
               </p>
-              <span className="welcome-accent"></span>
-              <div className="welcome-motto">
-                UNITY <span>•</span> SERVICE <span>•</span> PROGRESS
-              </div>
+              <strong>UNITY • SERVICE • PROGRESS</strong>
             </div>
 
             <div className="welcome-image">
               <img src={campusBackground} alt="KWCOED campus" />
               <div className="welcome-image-overlay">
                 <GraduationCap size={42} />
-                <strong>One Association.<br />One United Community.</strong>
+                <strong>
+                  One Association.<br />
+                  One United Community.
+                </strong>
                 <span>KWCOED ILORIN CHAPTER</span>
               </div>
             </div>
           </section>
+
+          {dataError && (
+            <div className="card-notice" role="status">
+              <ShieldCheck size={22} />
+              <div>
+                <strong>Dashboard data notice</strong>
+                <p>{dataError}</p>
+              </div>
+            </div>
+          )}
 
           <section className="member-stats">
             <article className="member-stat">
               <div className="stat-icon navy"><Users /></div>
               <div>
                 <span>Total Members</span>
-                <strong>—</strong>
-                <small>Association membership</small>
+                <strong>{loading ? "..." : totalMembers}</strong>
+                <small>Active association members</small>
               </div>
             </article>
 
@@ -92,8 +369,8 @@ export default function Dashboard({ member, onLogout }) {
               <div className="stat-icon green"><CalendarCheck /></div>
               <div>
                 <span>Upcoming Events</span>
-                <strong>—</strong>
-                <small>Published programmes</small>
+                <strong>{loading ? "..." : eventCount}</strong>
+                <small>Upcoming programmes</small>
               </div>
             </article>
 
@@ -101,8 +378,8 @@ export default function Dashboard({ member, onLogout }) {
               <div className="stat-icon gold"><FileText /></div>
               <div>
                 <span>New Announcements</span>
-                <strong>—</strong>
-                <small>Latest association news</small>
+                <strong>{loading ? "..." : announcementCount}</strong>
+                <small>Published association news</small>
               </div>
             </article>
 
@@ -111,9 +388,10 @@ export default function Dashboard({ member, onLogout }) {
               <div>
                 <span>Membership Status</span>
                 <strong className="active-status">
-                  <ShieldCheck size={17} /> Active
+                  <ShieldCheck size={17} />
+                  {membershipStatus}
                 </strong>
-                <small>Approved member account</small>
+                <small>Account status</small>
               </div>
             </article>
           </section>
@@ -127,14 +405,24 @@ export default function Dashboard({ member, onLogout }) {
                 </button>
               </div>
 
-              <div className="empty-content">
-                <div className="empty-content-icon"><Megaphone /></div>
-                <strong>No announcements available yet</strong>
-                <p>
-                  New association announcements will appear here
-                  when they are published.
-                </p>
-              </div>
+              {loading ? (
+                <div className="empty-content">
+                  <strong>Loading announcements...</strong>
+                </div>
+              ) : announcements.length > 0 ? (
+                <div>
+                  {announcements.slice(0, 4).map(renderAnnouncement)}
+                </div>
+              ) : (
+                <div className="empty-content">
+                  <div className="empty-content-icon"><Megaphone /></div>
+                  <strong>No announcements available yet</strong>
+                  <p>
+                    New association announcements will appear here
+                    when they are published.
+                  </p>
+                </div>
+              )}
             </article>
 
             <div className="member-right-column">
@@ -175,13 +463,24 @@ export default function Dashboard({ member, onLogout }) {
                   </button>
                 </div>
 
-                <div className="empty-event">
-                  <CalendarDays size={30} />
-                  <div>
-                    <strong>No upcoming events</strong>
-                    <p>Published events will appear here.</p>
+                {loading ? (
+                  <div className="empty-event">
+                    <CalendarDays size={30} />
+                    <div><strong>Loading events...</strong></div>
                   </div>
-                </div>
+                ) : events.length > 0 ? (
+                  <div>
+                    {events.slice(0, 3).map(renderEvent)}
+                  </div>
+                ) : (
+                  <div className="empty-event">
+                    <CalendarDays size={30} />
+                    <div>
+                      <strong>No upcoming events</strong>
+                      <p>Published events will appear here.</p>
+                    </div>
+                  </div>
+                )}
               </article>
             </div>
           </section>
@@ -190,6 +489,21 @@ export default function Dashboard({ member, onLogout }) {
     }
 
     if (activePage === "My Profile") {
+      const profileFields = [
+        ["Full Name", member?.full_name],
+        ["Email Address", member?.email],
+        ["Phone Number", member?.phone],
+        ["State of Origin", member?.state_of_origin],
+        ["Local Government Area", member?.lga],
+        ["Hometown", member?.hometown],
+        ["Matric Number", member?.matric_number],
+        ["Department", member?.department],
+        ["Course of Study", member?.course_of_study],
+        ["NCE Class", member?.nce_class],
+        ["Academic Session", member?.academic_session],
+        ["Membership ID", member?.membership_id]
+      ];
+
       return (
         <section className="member-panel detail-panel">
           <div className="detail-heading">
@@ -201,32 +515,22 @@ export default function Dashboard({ member, onLogout }) {
           </div>
 
           <div className="profile-summary">
-            {passport ? (
-              <img src={passport} alt={fullName} />
+            {passportUrl ? (
+              <img src={passportUrl} alt={fullName} />
             ) : (
               <div className="profile-initials">{initials}</div>
             )}
             <div>
               <h3>{fullName}</h3>
-              <span><ShieldCheck size={15} /> Active Member</span>
+              <span>
+                <ShieldCheck size={15} />
+                {membershipStatus} Member
+              </span>
             </div>
           </div>
 
           <div className="profile-details-grid">
-            {[
-              ["Full Name", member?.full_name],
-              ["Email Address", member?.email],
-              ["Phone Number", member?.phone],
-              ["State of Origin", member?.state_of_origin],
-              ["Local Government Area", member?.lga],
-              ["Hometown", member?.hometown],
-              ["Matric Number", member?.matric_number],
-              ["Department", member?.department],
-              ["Course of Study", member?.course_of_study],
-              ["NCE Class", member?.nce_class],
-              ["Academic Session", member?.academic_session],
-              ["Membership ID", member?.membership_id]
-            ].map(([label, value]) => (
+            {profileFields.map(([label, value]) => (
               <div className="profile-detail" key={label}>
                 <span>{label}</span>
                 <strong>{value || "Not available"}</strong>
@@ -253,8 +557,9 @@ export default function Dashboard({ member, onLogout }) {
             <div>
               <strong>Membership card verification</strong>
               <p>
-                Your official digital card will be displayed here
-                once its generation and verification service is connected.
+                Your membership information is displayed below.
+                The official card verification service will be
+                connected in a later stage.
               </p>
             </div>
           </div>
@@ -264,16 +569,25 @@ export default function Dashboard({ member, onLogout }) {
               <img src={nakssLogo} alt="NAKSS" />
               <img src={kwcoedLogo} alt="KWCOED" />
             </div>
+
             <span>OFFICIAL MEMBERSHIP IDENTIFICATION</span>
             <h2>NAKSS KWCOED</h2>
             <p>Kwara State College of Education, Ilorin Chapter</p>
+
             <div className="card-preview-member">
-              <div className="profile-initials">{initials}</div>
+              {passportUrl ? (
+                <img src={passportUrl} alt={fullName} />
+              ) : (
+                <div className="profile-initials">{initials}</div>
+              )}
               <div>
                 <strong>{fullName}</strong>
-                <small>{member?.membership_id || "Membership ID pending"}</small>
+                <small>
+                  {member?.membership_id || "Membership ID pending"}
+                </small>
               </div>
             </div>
+
             <span className="card-preview-footer">
               UNITY AND STRENGTH FOR NATIONALISM.
             </span>
@@ -282,30 +596,94 @@ export default function Dashboard({ member, onLogout }) {
       );
     }
 
+    if (activePage === "Events & Programmes") {
+      return (
+        <section className="member-panel detail-panel">
+          <div className="detail-heading">
+            <CalendarDays size={25} />
+            <div>
+              <h2>Events & Programmes</h2>
+              <p>Discover association programmes, meetings and upcoming events.</p>
+            </div>
+          </div>
+
+          {loading ? (
+            <div className="empty-content">
+              <strong>Loading events...</strong>
+            </div>
+          ) : events.length > 0 ? (
+            <div>{events.map(renderEvent)}</div>
+          ) : (
+            <div className="empty-content section-empty">
+              <div className="empty-content-icon"><CalendarDays /></div>
+              <strong>No upcoming events available</strong>
+              <p>New published events will appear here.</p>
+            </div>
+          )}
+        </section>
+      );
+    }
+
+    if (activePage === "News & Announcements") {
+      return (
+        <section className="member-panel detail-panel">
+          <div className="detail-heading">
+            <Megaphone size={25} />
+            <div>
+              <h2>News & Announcements</h2>
+              <p>Stay informed about official NAKSS announcements and updates.</p>
+            </div>
+          </div>
+
+          {loading ? (
+            <div className="empty-content">
+              <strong>Loading announcements...</strong>
+            </div>
+          ) : announcements.length > 0 ? (
+            <div>{announcements.map(renderAnnouncement)}</div>
+          ) : (
+            <div className="empty-content section-empty">
+              <div className="empty-content-icon"><Megaphone /></div>
+              <strong>No announcements available</strong>
+              <p>Official association updates will appear here.</p>
+            </div>
+          )}
+        </section>
+      );
+    }
+
     const descriptions = {
-      "Events & Programmes": "Discover association programmes, meetings and upcoming events.",
-      "News & Announcements": "Stay informed about official NAKSS announcements and updates.",
       "Welfare Services": "Access member welfare information and submit welfare requests.",
       "Association Documents": "Access official association documents and approved resources.",
       "Reports": "View reports and information made available to members.",
       "Settings": "Manage your account preferences and security."
     };
 
+    const pageIcons = {
+      "Welfare Services": HeartHandshake,
+      "Association Documents": FolderOpen,
+      "Reports": ChartColumn,
+      "Settings": Settings
+    };
+
+    const PageIcon = pageIcons[activePage] || GraduationCap;
+
     return (
       <section className="member-panel detail-panel">
         <div className="detail-heading">
-          <GraduationCap size={25} />
+          <PageIcon size={25} />
           <div>
             <h2>{activePage}</h2>
             <p>{descriptions[activePage]}</p>
           </div>
         </div>
+
         <div className="empty-content section-empty">
           <div className="empty-content-icon"><FolderOpen /></div>
           <strong>This section is being prepared</strong>
           <p>
             Information and services for this section will appear
-            here when they are made available by the association.
+            here when they are connected to the association database.
           </p>
         </div>
       </section>
@@ -346,6 +724,7 @@ export default function Dashboard({ member, onLogout }) {
 
           {navigation.map(item => {
             const Icon = item.icon;
+
             return (
               <button
                 key={item.label}
@@ -389,6 +768,7 @@ export default function Dashboard({ member, onLogout }) {
               <span></span>
               <img src={kwcoedLogo} alt="KWCOED logo" />
             </div>
+
             <div className="institution-text">
               <strong>National Association of Kwara State Students</strong>
               <b>Kwara State College of Education Ilorin Chapter</b>
@@ -406,24 +786,27 @@ export default function Dashboard({ member, onLogout }) {
                 <Bell size={20} />
                 <span className="notification-count">0</span>
               </button>
+
               {notificationsOpen && (
                 <div className="notification-dropdown">
                   <strong>Notifications</strong>
-                  <p>You have no new notifications.</p>
+                  <p>Notification services will be connected after the database fields are confirmed.</p>
                 </div>
               )}
             </div>
 
             <div className="topbar-profile">
-              {passport ? (
-                <img src={passport} alt={fullName} />
+              {passportUrl ? (
+                <img src={passportUrl} alt={fullName} />
               ) : (
                 <span className="topbar-avatar">{initials}</span>
               )}
+
               <div>
                 <strong>{fullName}</strong>
                 <small><i></i> Member</small>
               </div>
+
               <ChevronDown size={17} />
             </div>
           </div>
@@ -435,6 +818,7 @@ export default function Dashboard({ member, onLogout }) {
               <span>NAKSS KWCOED MEMBER PORTAL</span>
               <h1>{activePage}</h1>
             </div>
+
             <div className="member-breadcrumb">
               Home <ArrowRight size={13} /> {activePage}
             </div>
@@ -447,12 +831,21 @@ export default function Dashboard({ member, onLogout }) {
               <Handshake size={30} />
               <strong>Together, We Build A Greater NAKSS!</strong>
             </div>
+
             <div className="footer-socials">
               <span>Follow Us:</span>
-              <a href="#facebook" aria-label="Facebook"><span style={{fontWeight:800,fontSize:"19px"}}>f</span></a>
-              <a href="#whatsapp" aria-label="WhatsApp"><MessageCircle /></a>
-              <a href="#telegram" aria-label="Telegram"><Send /></a>
-              <a href="#youtube" aria-label="YouTube"><span style={{fontWeight:800,fontSize:"17px"}}>▶</span></a>
+              <a href="#facebook" aria-label="Facebook">
+                <span style={{ fontWeight: 800, fontSize: "19px" }}>f</span>
+              </a>
+              <a href="#whatsapp" aria-label="WhatsApp">
+                <MessageCircle />
+              </a>
+              <a href="#telegram" aria-label="Telegram">
+                <Send />
+              </a>
+              <a href="#youtube" aria-label="YouTube">
+                <span style={{ fontWeight: 800, fontSize: "17px" }}>▶</span>
+              </a>
             </div>
           </footer>
         </div>
