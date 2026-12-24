@@ -1,0 +1,358 @@
+.leadership-layout {
+  min-height: 100vh;
+  background: #f3f6fc;
+  color: #14213d;
+  font-family: inherit;
+}
+
+.leadership-header {
+  min-height: 76px;
+  padding: 12px 5%;
+  background: #061b50;
+  color: white;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+}
+
+.leadership-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.leadership-brand-icon {
+  width: 43px;
+  height: 43px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: #087a48;
+}
+
+.leadership-brand strong,
+.leadership-brand span {
+  display: block;
+}
+
+.leadership-brand strong {
+  font-size: 16px;
+  letter-spacing: .5px;
+}
+
+.leadership-brand span {
+  margin-top: 4px;
+  font-size: 10px;
+  letter-spacing: 1.5px;
+  color: #b8c9ee;
+}
+
+.leadership-logout,
+.leadership-refresh-row button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 15px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.leadership-logout {
+  color: white;
+  background: #ffffff16;
+  border: 1px solid #ffffff35;
+}
+
+.leadership-main {
+  width: min(1100px, 92%);
+  margin: 35px auto;
+}
+
+.leadership-welcome {
+  padding: 30px;
+  border-radius: 16px;
+  color: white;
+  background: linear-gradient(120deg, #061b50, #0646c8);
+  margin-bottom: 28px;
+}
+
+.leadership-eyebrow,
+.leadership-section-heading span {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  color: #08c5e8;
+}
+
+.leadership-welcome h1 {
+  margin: 12px 0 8px;
+  font-size: clamp(24px, 4vw, 34px);
+}
+
+.leadership-welcome p {
+  margin: 0;
+  color: #dce7ff;
+  line-height: 1.7;
+}
+
+.leadership-section {
+  padding: 25px;
+  margin-bottom: 25px;
+  border: 1px solid #e1e8f2;
+  border-radius: 14px;
+  background: white;
+}
+
+.leadership-section-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: #087a48;
+  margin-bottom: 22px;
+}
+
+.leadership-section-heading h2 {
+  margin: 7px 0 0;
+  color: #061b50;
+  font-size: 21px;
+}
+
+.leadership-section-heading span {
+  color: #087a48;
+}
+
+.leadership-appointments {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 14px;
+}
+
+.leadership-appointment {
+  padding: 17px;
+  border: 1px solid #e4eaf3;
+  border-radius: 11px;
+  display: flex;
+  align-items: center;
+  gap: 13px;
+}
+
+.leadership-appointment-icon {
+  width: 43px;
+  height: 43px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 11px;
+  color: #087a48;
+  background: #e9f7ef;
+}
+
+.leadership-appointment-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.leadership-appointment-info > span {
+  font-size: 9px;
+  font-weight: 800;
+  color: #087a48;
+  letter-spacing: 1px;
+}
+
+.leadership-appointment-info h3 {
+  margin: 5px 0;
+  font-size: 14px;
+  color: #061b50;
+}
+
+.leadership-appointment-info p {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin: 0;
+  color: #718096;
+  font-size: 11px;
+}
+
+.leadership-active {
+  font-size: 9px;
+  font-weight: 800;
+  color: #087a48;
+  background: #e8f7ed;
+  padding: 6px 8px;
+  border-radius: 20px;
+}
+
+.leadership-refresh-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 18px;
+}
+
+.leadership-refresh-row p {
+  color: #718096;
+  font-size: 13px;
+  line-height: 1.6;
+  margin: 0;
+}
+
+.leadership-refresh-row button {
+  border: 1px solid #dce5f0;
+  background: white;
+  color: #0646c8;
+  flex-shrink: 0;
+}
+
+.leadership-refresh-row button:disabled {
+  opacity: .5;
+  cursor: wait;
+}
+
+.leadership-permissions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 13px;
+}
+
+.leadership-permission-card {
+  border: 1px solid #e3eaf3;
+  border-radius: 10px;
+  padding: 16px;
+}
+
+.leadership-permission-title {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: #087a48;
+}
+
+.leadership-permission-title h3 {
+  margin: 0;
+  color: #061b50;
+  font-size: 14px;
+  text-transform: capitalize;
+}
+
+.leadership-action-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 15px;
+}
+
+.leadership-action-list span {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 6px 8px;
+  border-radius: 6px;
+}
+
+.leadership-action-list .allowed {
+  color: #087a48;
+  background: #e8f7ed;
+}
+
+.leadership-action-list .denied {
+  color: #8792a3;
+  background: #f0f2f5;
+}
+
+.leadership-empty {
+  min-height: 130px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  text-align: center;
+  padding: 20px;
+  color: #7b8798;
+  background: #f8faff;
+  border: 1px dashed #d8e1ed;
+  border-radius: 10px;
+}
+
+.leadership-empty strong {
+  color: #061b50;
+}
+
+.leadership-empty span {
+  max-width: 440px;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.leadership-error {
+  padding: 13px;
+  margin-bottom: 15px;
+  border-radius: 8px;
+  color: #a52828;
+  background: #fff0f0;
+  font-size: 13px;
+}
+
+.leadership-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 17px;
+  color: #0646c8;
+  background: #eaf1ff;
+  border-radius: 10px;
+}
+
+.leadership-notice p {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.leadership-footer {
+  padding: 22px 5%;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  color: #718096;
+  font-size: 11px;
+  border-top: 1px solid #e1e8f2;
+}
+
+@media (max-width: 600px) {
+  .leadership-header {
+    padding: 12px 4%;
+  }
+
+  .leadership-brand strong {
+    font-size: 13px;
+  }
+
+  .leadership-logout {
+    padding: 9px;
+    font-size: 11px;
+  }
+
+  .leadership-main {
+    margin: 20px auto;
+  }
+
+  .leadership-welcome,
+  .leadership-section {
+    padding: 20px;
+  }
+
+  .leadership-refresh-row,
+  .leadership-footer {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .leadership-appointment {
+    flex-wrap: wrap;
+  }
+}

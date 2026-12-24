@@ -321,21 +321,23 @@ export default function Dashboard({ member, onLogout }) {
       return (
         <>
           <section className="member-welcome">
-            <div className="welcome-text">
-              <span>NAKSS KWCOED MEMBER PORTAL</span>
-              <h2>Welcome Back,</h2>
+            <div className="welcome-content">
+              <span className="welcome-script">WELCOME BACK</span>
               <h1>{fullName}!</h1>
               <p>
-                Your active membership keeps us stronger together.
-                Thank you for being part of our community.
+                Your active membership makes our association
+                stronger. Thank you for being part of our community.
               </p>
-              <strong>UNITY • SERVICE • PROGRESS</strong>
+              <span className="welcome-accent"></span>
+              <strong className="welcome-motto">
+                UNITY <span>•</span> SERVICE <span>•</span> PROGRESS
+              </strong>
             </div>
 
             <div className="welcome-image">
               <img src={campusBackground} alt="KWCOED campus" />
               <div className="welcome-image-overlay">
-                <GraduationCap size={42} />
+                <GraduationCap size={38} />
                 <strong>
                   One Association.<br />
                   One United Community.
@@ -555,42 +557,69 @@ export default function Dashboard({ member, onLogout }) {
           <div className="card-notice">
             <ShieldCheck size={22} />
             <div>
-              <strong>Membership card verification</strong>
+              <strong>Official membership identification</strong>
               <p>
-                Your membership information is displayed below.
-                The official card verification service will be
-                connected in a later stage.
+                This card displays your registered membership details.
+                Online QR verification is not yet activated.
               </p>
             </div>
           </div>
 
           <div className="membership-card-preview">
-            <div className="card-preview-logos">
-              <img src={nakssLogo} alt="NAKSS" />
-              <img src={kwcoedLogo} alt="KWCOED" />
-            </div>
-
-            <span>OFFICIAL MEMBERSHIP IDENTIFICATION</span>
-            <h2>NAKSS KWCOED</h2>
-            <p>Kwara State College of Education, Ilorin Chapter</p>
-
-            <div className="card-preview-member">
-              {passportUrl ? (
-                <img src={passportUrl} alt={fullName} />
-              ) : (
-                <div className="profile-initials">{initials}</div>
-              )}
-              <div>
-                <strong>{fullName}</strong>
-                <small>
-                  {member?.membership_id || "Membership ID pending"}
-                </small>
+            <div className="id-card-top">
+              <div className="card-preview-logos">
+                <img src={nakssLogo} alt="NAKSS" />
+                <img src={kwcoedLogo} alt="KWCOED" />
+              </div>
+              <div className="id-card-heading">
+                <span>OFFICIAL MEMBERSHIP IDENTIFICATION</span>
+                <h2>NAKSS KWCOED</h2>
+                <p>Kwara State College of Education, Ilorin Chapter</p>
               </div>
             </div>
 
-            <span className="card-preview-footer">
-              UNITY AND STRENGTH FOR NATIONALISM.
-            </span>
+            <div className="id-card-body">
+              <div className="id-card-photo">
+                {passportUrl ? (
+                  <img src={passportUrl} alt={fullName} />
+                ) : (
+                  <div className="profile-initials">{initials}</div>
+                )}
+              </div>
+
+              <div className="id-card-details">
+                <div className="id-card-name">
+                  <small>FULL NAME</small>
+                  <strong>{fullName}</strong>
+                </div>
+
+                <div className="id-card-fields">
+                  <div>
+                    <small>MEMBERSHIP NUMBER</small>
+                    <strong>{member?.membership_id || "Pending assignment"}</strong>
+                  </div>
+                  <div>
+                    <small>DEPARTMENT</small>
+                    <strong>{member?.department || "Not provided"}</strong>
+                  </div>
+                  <div>
+                    <small>PROGRAMME</small>
+                    <strong>{member?.course_of_study || member?.nce_class || "Not provided"}</strong>
+                  </div>
+                  <div>
+                    <small>ACADEMIC SESSION</small>
+                    <strong>{member?.academic_session || "Not provided"}</strong>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div className="id-card-bottom">
+              <strong>UNITY AND STRENGTH FOR NATIONALISM.</strong>
+              <span className="id-card-status">
+                <i></i> {membershipStatus.toUpperCase()}
+              </span>
+            </div>
           </div>
         </section>
       );
