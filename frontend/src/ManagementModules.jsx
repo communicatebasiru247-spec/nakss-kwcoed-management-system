@@ -79,7 +79,7 @@ function Status({ value }) {
   );
 }
 
-export default function ManagementModules({ module }) {
+export default function ManagementModules({ module, accessMode = "admin", permission = null }) {
   const [rows, setRows] = useState([]);
   const [members, setMembers] = useState([]);
   const [positions, setPositions] = useState([]);
@@ -93,12 +93,34 @@ export default function ManagementModules({ module }) {
   const [search, setSearch] = useState("");
   const [form, setForm] = useState(null);
   const [file, setFile] = useState(null);
+  const isLeadership = accessMode === "leadership";
+  const can = action => !isLeadership || permission?.[`can_${action}`] === true;
+
+  const assertPermission = useCallback(async action => {
+    if (!isLeadership) return;
+
+    const { data, error: permissionError } = await supabase.rpc(
+      "has_module_permission",
+      { p_module: module, p_action: action }
+    );
+
+    if (permissionError) throw permissionError;
+    if (data !== true) {
+      throw new Error(`Your assigned permission does not allow ${action} in this module.`);
+    }
+  }, [isLeadership, module]);
 
   const load = useCallback(async () => {
     setLoading(true);
     setError("");
 
     try {
+      await assertPermission("read");
+
+      if (isLeadership && module === "reports") {
+        throw new Error("Reports require a separately authorized reporting workflow. Please contact the administrator.");
+      }
+
       if (module === "executive" || module === "senate") {
         const council = module;
 
@@ -236,7 +258,7 @@ export default function ManagementModules({ module }) {
     } finally {
       setLoading(false);
     }
-  }, [module]);
+  }, [module, isLeadership, assertPermission]);
 
   useEffect(() => {
     load();
@@ -303,6 +325,8 @@ export default function ManagementModules({ module }) {
     setError("");
 
     try {
+      await assertPermission(form.id ? "update" : "create");
+
       const userResult = await supabase.auth.getUser();
       const userId = userResult.data.user?.id;
 
@@ -393,6 +417,8 @@ export default function ManagementModules({ module }) {
     setError("");
 
     try {
+      await assertPermission("delete");
+
       const table = TABLES[module];
 
       const { error: deleteError } = await supabase
@@ -524,6 +550,8 @@ export default function ManagementModules({ module }) {
     setError("");
 
     try {
+      await assertPermission("update");
+
       const user = (await supabase.auth.getUser()).data.user;
 
       const { error: updateError } = await supabase
@@ -577,7 +605,7 @@ export default function ManagementModules({ module }) {
       <header className="mg-heading">
         <div>
           <span className="mg-eyebrow">
-            NAKSS KWCOED ADMINISTRATION
+            {isLeadership ? "NAKSS KWCOED LEADERSHIP" : "NAKSS KWCOED ADMINISTRATION"}
           </span>
           <h2>{heading}</h2>
           <p>
@@ -622,7 +650,7 @@ export default function ManagementModules({ module }) {
       {!loading &&
         (module === "executive" || module === "senate") && (
           <>
-            <div className="mg-panel">
+            {!isLeadership && <div className="mg-panel">
               <h3>Make a leadership appointment</h3>
               <p className="mg-muted">
                 Only existing active member profiles can be appointed.
@@ -679,7 +707,7 @@ export default function ManagementModules({ module }) {
                   No active member profiles are currently available.
                 </p>
               )}
-            </div>
+            </div>}
 
             <div className="mg-panel">
               <h3>Configured positions and appointments</h3>
@@ -722,7 +750,7 @@ export default function ManagementModules({ module }) {
                             />
                           </td>
                           <td>
-                            {appointment && (
+                            {!isLeadership && appointment && (
                               <button
                                 className="mg-small-button"
                                 disabled={saving}
@@ -747,7 +775,7 @@ export default function ManagementModules({ module }) {
           </>
         )}
 
-      {!loading && module === "permissions" && (
+      {!isLeadership && !loading && module === "permissions" && (
         <>
           <div className="mg-panel">
             <h3>Assign module permissions</h3>
@@ -858,7 +886,7 @@ export default function ManagementModules({ module }) {
                   onChange={(event) => setSearch(event.target.value)}
                 />
 
-                {module !== "audit" && module !== "welfare" && (
+                {module !== "audit" && module !== "welfare" && can("create") && (
                   <button
                     className="mg-primary"
                     onClick={createForm}
@@ -915,28 +943,28 @@ export default function ManagementModules({ module }) {
                         {module === "audit" ? (
                           "Read only"
                         ) : module === "welfare" ? (
-                          <button
+                          can("update") ? <button
                             className="mg-small-button"
                             onClick={() => setForm({ ...row })}
                           >
                             <Pencil size={14} />
                             Review
-                          </button>
+                          </button> : "Read only"
                         ) : (
                           <>
-                            <button
+                            {can("update") && <button
                               className="mg-icon"
                               onClick={() => editRecord(row)}
                             >
                               <Pencil size={14} />
-                            </button>
+                            </button>}
 
-                            <button
+                            {can("delete") && <button
                               className="mg-icon danger"
                               onClick={() => deleteRecord(row)}
                             >
                               <Trash2 size={14} />
-                            </button>
+                            </button>}
                           </>
                         )}
                       </td>

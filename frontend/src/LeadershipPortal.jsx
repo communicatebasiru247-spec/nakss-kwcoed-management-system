@@ -7,6 +7,7 @@ import {
   ClipboardList, BarChart3, BriefcaseBusiness, Printer
 } from "lucide-react";
 import { supabase } from "./lib/supabase";
+import ManagementModules from "./ManagementModules";
 import nakssLogo from "./assets/nakss-logo.jpg";
 import kwcoedLogo from "./assets/kwcoed-logo.jpg";
 import "./LeadershipPortal.css";
@@ -809,20 +810,11 @@ export default function LeadershipPortal({
             <span>Contact the administrator if you require access.</span>
           </div>
         ) : (
-          <div className="lp-module-coming">
-            <div className="lp-module-coming-icon"><GraduationCap size={30} /></div>
-            <h3>Module access verified</h3>
-            <p>
-              Your permission to access this module is recorded. Its
-              operational records and management actions must be connected
-              to the approved database workflow before they are enabled.
-            </p>
-            <span>
-              {permission.can_create || permission.can_update || permission.can_delete
-                ? "Your additional action permissions are recorded but are not yet exposed as operational controls."
-                : "Your current access is read-only or restricted."}
-            </span>
-          </div>
+          <ManagementModules
+            module={moduleName}
+            accessMode="leadership"
+            permission={permission}
+          />
         )}
       </section>
     );
