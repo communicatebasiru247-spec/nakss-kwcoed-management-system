@@ -4,9 +4,11 @@ import {
   ChevronRight, Crown, FileText, FolderOpen, GraduationCap,
   HeartHandshake, Home, Landmark, Lock, LogOut, Menu,
   Megaphone, RefreshCw, ShieldCheck, User, Users, X,
-  ClipboardList, BarChart3, BriefcaseBusiness
+  ClipboardList, BarChart3, BriefcaseBusiness, Printer
 } from "lucide-react";
 import { supabase } from "./lib/supabase";
+import nakssLogo from "./assets/nakss-logo.jpg";
+import kwcoedLogo from "./assets/kwcoed-logo.jpg";
 import "./LeadershipPortal.css";
 
 const MODULES = {
@@ -198,6 +200,7 @@ export default function LeadershipPortal({
   const [notifications, setNotifications] = useState([]);
   const [loading, setLoading] = useState(true);
   const [notificationLoading, setNotificationLoading] = useState(true);
+  const [passportUrl, setPassportUrl] = useState("");
   const [error, setError] = useState("");
   const [activePage, setActivePage] = useState("Overview");
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -284,6 +287,46 @@ export default function LeadershipPortal({
     refreshPortal();
   }, [member?.id]);
 
+  // Load the officer's actual passport from the private storage bucket.
+  useEffect(() => {
+    let mounted = true;
+
+    async function loadOfficerPassport() {
+      setPassportUrl("");
+
+      if (!member?.passport_url) return;
+
+      const passportPath = member.passport_url;
+
+      if (
+        passportPath.startsWith("https://") ||
+        passportPath.startsWith("http://")
+      ) {
+        if (mounted) setPassportUrl(passportPath);
+        return;
+      }
+
+      const { data, error: passportError } = await supabase.storage
+        .from("member-passports")
+        .createSignedUrl(passportPath, 3600);
+
+      if (!mounted) return;
+
+      if (passportError) {
+        console.error("Officer passport loading error:", passportError);
+        return;
+      }
+
+      setPassportUrl(data?.signedUrl || "");
+    }
+
+    loadOfficerPassport();
+
+    return () => {
+      mounted = false;
+    };
+  }, [member?.passport_url]);
+
   const navigate = page => {
     setActivePage(page);
     setSidebarOpen(false);
@@ -294,14 +337,16 @@ export default function LeadershipPortal({
   const markNotificationRead = async notification => {
     if (notification.is_read) return;
 
-    const { error: updateError } = await supabase
-      .from("notifications")
-      .update({ is_read: true })
-      .eq("id", notification.id)
-      .eq("user_id", member.id);
+    const { data: updated, error: updateError } = await supabase.rpc(
+      "mark_notification_read",
+      { p_notification_id: notification.id }
+    );
 
-    if (updateError) {
-      setError("Unable to update notification status.");
+    if (updateError || updated !== true) {
+      console.error("Notification update error:", updateError);
+      setError(
+        updateError?.message || "Unable to update notification status."
+      );
       return;
     }
 
@@ -337,6 +382,7 @@ export default function LeadershipPortal({
   const navItems = [
     { label: "Overview", icon: Home },
     { label: "My Profile", icon: User },
+    { label: "My ID Card", icon: ShieldCheck },
     { label: "My Responsibilities", icon: BriefcaseBusiness },
     { label: "My Modules", icon: ShieldCheck }
   ];
@@ -387,6 +433,100 @@ export default function LeadershipPortal({
     );
   };
 
+  const renderOfficerCard = () => (
+    <section className="lp-officer-id-card" id="nakss-officer-id-card">
+      <div className="lp-id-card-header">
+        <div className="lp-id-logos">
+          <img src={nakssLogo} alt="NAKSS official logo" />
+          <img src={kwcoedLogo} alt="KWCOED official logo" />
+        </div>
+        <div className="lp-id-heading">
+          <span>OFFICIAL LEADERSHIP IDENTIFICATION</span>
+          <h2>NAKSS KWCOED</h2>
+          <p>Kwara State College of Education, Ilorin Chapter</p>
+        </div>
+        <span className="lp-id-status">ACTIVE</span>
+      </div>
+
+      <div className="lp-id-card-body">
+        <div className="lp-id-photo">
+          {passportUrl ? (
+            <img src={passportUrl} alt={`${name} passport`} />
+          ) : (
+            <div className="lp-id-photo-empty">
+              <User size={34} />
+              <span>Passport unavailable</span>
+            </div>
+          )}
+        </div>
+
+        <div className="lp-id-details">
+          <span className="lp-id-label">OFFICER'S FULL NAME</span>
+          <h3>{name}</h3>
+
+          <div className="lp-id-fields">
+            <div>
+              <span>OFFICIAL POSITION</span>
+              <strong>{positionName}</strong>
+            </div>
+            <div>
+              <span>COUNCIL</span>
+              <strong>{councilName}</strong>
+            </div>
+            <div>
+              <span>MEMBERSHIP ID</span>
+              <strong>{member?.membership_id || "Not available"}</strong>
+            </div>
+            <div>
+              <span>ACADEMIC SESSION</span>
+              <strong>
+                {primaryPosition?.academic_session ||
+                  member?.academic_session ||
+                  "Not available"}
+              </strong>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="lp-id-card-footer">
+        <strong>UNITY AND STRENGTH FOR NATIONALISM.</strong>
+        <span><ShieldCheck size={16} /> VERIFIED APPOINTMENT</span>
+      </div>
+    </section>
+  );
+
+  const renderIdCardPage = () => (
+    <section className="lp-panel lp-id-page">
+      <div className="lp-panel-heading lp-id-page-heading">
+        <div>
+          <span>OFFICIAL LEADERSHIP IDENTIFICATION</span>
+          <h2>My ID Card</h2>
+        </div>
+        <ShieldCheck />
+      </div>
+
+      <p className="lp-id-instructions">
+        Your official NAKSS KWCOED leadership identity card.
+        Confirm that your name, appointment details and passport
+        photograph are correct before printing.
+      </p>
+
+      {renderOfficerCard()}
+
+      <div className="lp-id-print-actions">
+        <button
+          type="button"
+          className="lp-id-print-button"
+          onClick={() => window.print()}
+        >
+          <Printer size={18} />
+          Print ID Card
+        </button>
+      </div>
+    </section>
+  );
+
   const renderOverview = () => (
     <>
       <section className="lp-welcome">
@@ -404,6 +544,8 @@ export default function LeadershipPortal({
         </div>
         <div className="lp-welcome-symbol"><Crown size={62} /></div>
       </section>
+
+      {renderOfficerCard()}
 
       <section className="lp-stat-grid">
         <article className="lp-stat-card">
@@ -696,9 +838,17 @@ export default function LeadershipPortal({
             <User />
           </div>
           <div className="lp-profile-card">
-            <div className="lp-avatar">{getInitials(name)}</div>
+            <div className="lp-avatar lp-profile-photo">
+              {passportUrl ? (
+                <img src={passportUrl} alt={`${name} passport`} />
+              ) : (
+                <User size={30} />
+              )}
+            </div>
             <div><h3>{name}</h3><span>{positionName}</span><small>{councilName}</small></div>
           </div>
+
+          {renderOfficerCard()}
           <div className="lp-profile-grid">
             {[
               ["Full Name", member?.full_name],
@@ -716,6 +866,7 @@ export default function LeadershipPortal({
         </section>
       );
     }
+    if (activePage === "My ID Card") return renderIdCardPage();
     if (activePage === "My Responsibilities") return renderResponsibilities();
     if (activePage === "My Modules") return renderModules();
     if (activePage === "Notifications") {
@@ -760,7 +911,13 @@ export default function LeadershipPortal({
         </div>
 
         <div className="lp-sidebar-officer">
-          <div className="lp-sidebar-avatar">{getInitials(name)}</div>
+          <div className="lp-sidebar-avatar lp-photo-avatar">
+            {passportUrl ? (
+              <img src={passportUrl} alt={`${name} passport`} />
+            ) : (
+              <User size={20} />
+            )}
+          </div>
           <div><strong>{name}</strong><span>{positionName}</span></div>
         </div>
 
@@ -821,7 +978,13 @@ export default function LeadershipPortal({
               {unreadCount > 0 && <i>{unreadCount}</i>}
             </button>
             <div className="lp-topbar-user">
-              <div className="lp-topbar-avatar">{getInitials(name)}</div>
+              <div className="lp-topbar-avatar lp-photo-avatar">
+                {passportUrl ? (
+                  <img src={passportUrl} alt={`${name} passport`} />
+                ) : (
+                  <User size={19} />
+                )}
+              </div>
               <div><strong>{name}</strong><span>Active Officer</span></div>
             </div>
           </div>

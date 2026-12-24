@@ -1197,3 +1197,322 @@
     flex-wrap: wrap;
   }
 }
+
+/* OFFICIAL OFFICER IDENTIFICATION CARD */
+.lp-officer-id-card {
+  overflow: hidden;
+  margin: 22px 0;
+  border: 1px solid #dce5f1;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 12px 35px rgba(6, 27, 80, .08);
+}
+
+.lp-id-card-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 19px 22px;
+  color: #fff;
+  background: linear-gradient(115deg, #061b50, #0751bd);
+}
+
+.lp-id-logos {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-shrink: 0;
+}
+
+.lp-id-logos img {
+  width: 43px;
+  height: 43px;
+  padding: 3px;
+  border-radius: 9px;
+  object-fit: contain;
+  background: #fff;
+}
+
+.lp-id-heading {
+  min-width: 0;
+  flex: 1;
+}
+
+.lp-id-heading > span {
+  color: #8ee7f3;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 1.3px;
+}
+
+.lp-id-heading h2 {
+  margin: 5px 0;
+  font-size: 19px;
+}
+
+.lp-id-heading p {
+  margin: 0;
+  color: #d7e4ff;
+  font-size: 10px;
+}
+
+.lp-id-status {
+  padding: 7px 10px;
+  border-radius: 30px;
+  color: #075b37;
+  background: #d8f8e8;
+  font-size: 9px;
+  font-weight: 900;
+}
+
+.lp-id-card-body {
+  display: flex;
+  align-items: center;
+  gap: 23px;
+  padding: 24px;
+}
+
+.lp-id-photo {
+  width: 128px;
+  height: 155px;
+  flex-shrink: 0;
+  overflow: hidden;
+  border: 4px solid #edf3fa;
+  border-radius: 10px;
+  background: #edf2f8;
+}
+
+.lp-id-photo img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+}
+
+.lp-id-photo-empty {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  color: #718096;
+  text-align: center;
+  font-size: 10px;
+}
+
+.lp-id-details {
+  flex: 1;
+  min-width: 0;
+}
+
+.lp-id-label,
+.lp-id-fields span {
+  display: block;
+  color: #718096;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: .7px;
+}
+
+.lp-id-details h3 {
+  margin: 7px 0 17px;
+  color: #061b50;
+  font-size: 20px;
+  overflow-wrap: anywhere;
+}
+
+.lp-id-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.lp-id-fields strong {
+  display: block;
+  margin-top: 5px;
+  color: #17243b;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.lp-id-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 13px 22px;
+  border-top: 1px solid #e6edf5;
+  background: #f8fafc;
+}
+
+.lp-id-card-footer strong {
+  color: #087a48;
+  font-size: 9px;
+  letter-spacing: .7px;
+}
+
+.lp-id-card-footer span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #087a48;
+  font-size: 9px;
+  font-weight: 800;
+}
+
+.lp-photo-avatar {
+  overflow: hidden;
+  padding: 0;
+}
+
+.lp-photo-avatar img,
+.lp-profile-photo img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+}
+
+.lp-profile-photo {
+  flex-shrink: 0;
+}
+
+@media (max-width: 600px) {
+  .lp-id-card-header {
+    flex-wrap: wrap;
+    padding: 15px;
+  }
+
+  .lp-id-logos img {
+    width: 36px;
+    height: 36px;
+  }
+
+  .lp-id-heading h2 {
+    font-size: 16px;
+  }
+
+  .lp-id-status {
+    margin-left: auto;
+  }
+
+  .lp-id-card-body {
+    align-items: flex-start;
+    gap: 13px;
+    padding: 15px;
+  }
+
+  .lp-id-photo {
+    width: 94px;
+    height: 120px;
+  }
+
+  .lp-id-details h3 {
+    font-size: 15px;
+  }
+
+  .lp-id-fields {
+    grid-template-columns: 1fr;
+    gap: 11px;
+  }
+
+  .lp-id-card-footer {
+    align-items: flex-start;
+    flex-direction: column;
+    padding: 12px 15px;
+  }
+}
+
+/* Dedicated My ID Card section */
+.lp-id-page {
+  min-width: 0;
+}
+
+.lp-id-instructions {
+  color: #718096;
+  font-size: 13px;
+  line-height: 1.7;
+  margin: 12px 0 20px;
+}
+
+.lp-id-page .lp-officer-id-card {
+  width: 100%;
+  max-width: 780px;
+  margin: 20px auto;
+}
+
+.lp-id-print-actions {
+  display: flex;
+  justify-content: center;
+  margin: 24px 0 8px;
+}
+
+.lp-id-print-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 13px 25px;
+  border: none;
+  border-radius: 9px;
+  color: #fff;
+  background: #0646c8;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: .2s ease;
+}
+
+.lp-id-print-button:hover {
+  background: #061b50;
+  transform: translateY(-1px);
+}
+
+@media (max-width: 560px) {
+  .lp-id-page .lp-officer-id-card {
+    margin: 14px 0;
+  }
+
+  .lp-id-print-button {
+    width: 100%;
+  }
+}
+
+/* Print only the official ID card */
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 15mm;
+  }
+
+  body * {
+    visibility: hidden !important;
+  }
+
+  #nakss-officer-id-card,
+  #nakss-officer-id-card * {
+    visibility: visible !important;
+  }
+
+  #nakss-officer-id-card {
+    position: absolute !important;
+    left: 0 !important;
+    top: 0 !important;
+    width: 100% !important;
+    max-width: 780px !important;
+    margin: 0 !important;
+    box-shadow: none !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
+    print-color-adjust: exact !important;
+    -webkit-print-color-adjust: exact !important;
+  }
+
+  .lp-id-print-actions,
+  .lp-id-instructions,
+  .lp-id-page-heading {
+    display: none !important;
+  }
+}
