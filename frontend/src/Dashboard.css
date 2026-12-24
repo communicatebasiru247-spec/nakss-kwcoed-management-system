@@ -1220,7 +1220,7 @@
   }
 }
 
-@media (max-width: 760px) {
+@media (max-width: 900px) {
   .member-sidebar {
     width: 270px;
     min-width: 270px;
@@ -1523,5 +1523,427 @@
 
   .member-record p {
     font-size: 9px;
+  }
+}
+
+/* =====================================================
+   NAKSS KWCOED MEMBER DASHBOARD - REFINED RESPONSIVE UI
+===================================================== */
+
+.member-welcome {
+  min-height: 215px;
+  isolation: isolate;
+}
+
+.member-welcome .welcome-content {
+  width: 65%;
+  max-width: 650px;
+  padding: 28px 32px;
+  position: relative;
+  z-index: 3;
+}
+
+.member-welcome .welcome-script {
+  display: block;
+  color: #f5d58c;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 2px;
+  margin-bottom: 9px;
+}
+
+.member-welcome .welcome-content h1 {
+  font-size: clamp(22px, 3vw, 32px);
+  line-height: 1.2;
+  margin: 0 0 10px;
+  color: #fff;
+}
+
+.member-welcome .welcome-content p {
+  max-width: 390px;
+  color: #e5edff;
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.member-welcome .welcome-accent {
+  margin: 13px 0 10px;
+}
+
+.member-welcome .welcome-motto {
+  display: block;
+  color: #f5d58c;
+  font-size: 9px;
+  letter-spacing: 1.2px;
+}
+
+.member-welcome .welcome-image {
+  width: 42%;
+  z-index: 1;
+}
+
+.member-welcome .welcome-image::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    #0646c8 0%,
+    rgba(6,70,200,.35) 55%,
+    rgba(8,122,72,.3) 100%
+  );
+}
+
+.member-welcome .welcome-image img {
+  opacity: .65;
+  mix-blend-mode: normal;
+}
+
+.member-welcome .welcome-image-overlay {
+  z-index: 2;
+  background: transparent;
+}
+
+/* Horizontal membership identification card */
+
+.membership-card-preview {
+  width: min(100%, 680px);
+  min-height: 285px;
+  aspect-ratio: 1.586 / 1;
+  margin: 28px auto;
+  padding: 20px 24px;
+  border: 1px solid rgba(255,255,255,.2);
+  border-radius: 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background:
+    radial-gradient(circle at 95% 100%, rgba(8,122,72,.8), transparent 38%),
+    linear-gradient(120deg, #061b50 0%, #0646c8 72%, #075a71 100%);
+}
+
+.membership-card-preview::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: .12;
+  pointer-events: none;
+  background-image: linear-gradient(
+    135deg,
+    transparent 45%,
+    rgba(255,255,255,.25) 46%,
+    transparent 47%
+  );
+  background-size: 22px 22px;
+}
+
+.id-card-top {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  position: relative;
+  z-index: 1;
+}
+
+.membership-card-preview .card-preview-logos {
+  flex-shrink: 0;
+  gap: 7px;
+  margin: 0;
+}
+
+.membership-card-preview .card-preview-logos img {
+  width: 39px;
+  height: 39px;
+  padding: 3px;
+  border-radius: 50%;
+  background: #fff;
+  object-fit: contain;
+}
+
+.id-card-heading {
+  min-width: 0;
+}
+
+.id-card-heading > span {
+  color: #f5d58c;
+  font-size: 8px;
+  font-weight: 900;
+  letter-spacing: 1.2px;
+}
+
+.id-card-heading h2 {
+  color: #fff;
+  font-size: 20px;
+  margin: 3px 0;
+  letter-spacing: 1px;
+}
+
+.id-card-heading p {
+  color: #dce8ff;
+  font-size: 9px;
+  margin: 0;
+}
+
+.id-card-body {
+  display: flex;
+  align-items: center;
+  gap: 17px;
+  position: relative;
+  z-index: 1;
+  margin: 15px 0;
+  min-width: 0;
+}
+
+.id-card-photo {
+  width: 88px;
+  height: 108px;
+  flex-shrink: 0;
+  overflow: hidden;
+  border: 3px solid rgba(255,255,255,.9);
+  border-radius: 8px;
+  background: #eaf0ff;
+  box-shadow: 0 5px 15px rgba(0,0,0,.2);
+}
+
+.id-card-photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+}
+
+.id-card-photo .profile-initials {
+  width: 100%;
+  height: 100%;
+  border-radius: 0;
+}
+
+.id-card-details {
+  flex: 1;
+  min-width: 0;
+}
+
+.id-card-name {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 10px;
+}
+
+.id-card-name small,
+.id-card-fields small {
+  color: #f5d58c;
+  font-size: 7px;
+  letter-spacing: 1px;
+  font-weight: 800;
+}
+
+.id-card-name strong {
+  color: white;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.id-card-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px 15px;
+}
+
+.id-card-fields > div {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.id-card-fields strong {
+  color: #fff;
+  font-size: 9px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.id-card-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(255,255,255,.25);
+  position: relative;
+  z-index: 1;
+}
+
+.id-card-bottom > strong {
+  color: #f5d58c;
+  font-size: 8px;
+  letter-spacing: 1px;
+}
+
+.id-card-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: #d8ffe9;
+  font-size: 8px;
+  font-weight: 900;
+}
+
+.id-card-status i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #4ee49a;
+}
+
+/* Smaller phone screens */
+
+@media (max-width: 900px) {
+  .member-welcome {
+    min-height: 190px;
+  }
+
+  .member-welcome .welcome-content {
+    width: 78%;
+    max-width: 78%;
+    padding: 22px 17px;
+  }
+
+  .member-welcome .welcome-content h1 {
+    font-size: 22px;
+  }
+
+  .member-welcome .welcome-content p {
+    max-width: 270px;
+    font-size: 10px;
+  }
+
+  .member-welcome .welcome-image {
+    width: 42%;
+    opacity: .55;
+  }
+
+  .member-welcome .welcome-image-overlay {
+    display: none;
+  }
+
+  .membership-card-preview {
+    min-height: 255px;
+    padding: 15px;
+    margin: 20px auto;
+    border-radius: 12px;
+  }
+
+  .membership-card-preview .card-preview-logos img {
+    width: 31px;
+    height: 31px;
+  }
+
+  .id-card-heading h2 {
+    font-size: 16px;
+  }
+
+  .id-card-heading p {
+    font-size: 8px;
+  }
+
+  .id-card-photo {
+    width: 72px;
+    height: 91px;
+  }
+
+  .id-card-body {
+    gap: 11px;
+    margin: 12px 0;
+  }
+
+  .id-card-name strong {
+    font-size: 11px;
+  }
+
+  .id-card-fields {
+    gap: 7px 9px;
+  }
+
+  .id-card-fields strong {
+    font-size: 8px;
+  }
+
+  .id-card-bottom > strong {
+    font-size: 7px;
+  }
+}
+
+@media (max-width: 390px) {
+  .member-welcome .welcome-content {
+    width: 88%;
+    max-width: 88%;
+    padding: 18px 14px;
+  }
+
+  .member-welcome .welcome-content h1 {
+    font-size: 19px;
+  }
+
+  .member-welcome .welcome-image {
+    width: 35%;
+    opacity: .35;
+  }
+
+  .membership-card-preview {
+    min-height: 245px;
+    padding: 12px;
+  }
+
+  .id-card-top {
+    gap: 8px;
+  }
+
+  .membership-card-preview .card-preview-logos {
+    gap: 4px;
+  }
+
+  .membership-card-preview .card-preview-logos img {
+    width: 26px;
+    height: 26px;
+  }
+
+  .id-card-heading h2 {
+    font-size: 13px;
+  }
+
+  .id-card-heading > span {
+    font-size: 6px;
+  }
+
+  .id-card-heading p {
+    font-size: 7px;
+  }
+
+  .id-card-photo {
+    width: 62px;
+    height: 82px;
+  }
+
+  .id-card-fields {
+    gap: 6px;
+  }
+
+  .id-card-fields small {
+    font-size: 6px;
+  }
+
+  .id-card-fields strong {
+    font-size: 7px;
+  }
+
+  .id-card-name strong {
+    font-size: 10px;
+  }
+
+  .id-card-bottom > strong {
+    font-size: 6px;
   }
 }
